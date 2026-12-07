@@ -8,7 +8,7 @@ const { upload, uploadMultipleImages } = require('../middleware/upload');
 // Import Schemas
 const { registerSchema, loginSchema } = require('../validators/auth.validator');
 const { createStoreSchema, updateStoreSchema } = require('../validators/store.validator');
-const { createProductSchema, updateProductSchema } = require('../validators/product.validator');
+const { createProductSchema, updateProductSchema, reorderProductsSchema } = require('../validators/product.validator');
 const { createCategorySchema, updateCategorySchema } = require('../validators/category.validator');
 const { createOrderSchema, updateOrderStatusSchema } = require('../validators/order.validator');
 const themeValidators = require('../validators/theme.validator');
@@ -53,6 +53,7 @@ productRouter.get('/', (req, res, next) => container.productController.getAll(re
 productRouter.get('/store/:storeId', (req, res, next) => container.productController.getByStore(req, res, next));
 productRouter.get('/:id', (req, res, next) => container.productController.getById(req, res, next));
 productRouter.post('/', auth, validate(createProductSchema), (req, res, next) => container.productController.create(req, res, next));
+productRouter.post('/reorder', auth, validate(reorderProductsSchema), (req, res, next) => container.productController.reorder(req, res, next));
 productRouter.put('/:id', auth, validate(updateProductSchema), (req, res, next) => container.productController.update(req, res, next));
 productRouter.delete('/:id', auth, (req, res, next) => container.productController.delete(req, res, next));
 router.use('/products', productRouter);

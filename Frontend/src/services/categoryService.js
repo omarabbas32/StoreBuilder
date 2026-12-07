@@ -19,7 +19,7 @@ const categoryService = {
         try {
             const url = storeId ? `/categories/store/${storeId}` : '/categories';
             const response = await apiClient.get(url);
-            return { success: true, data: response.data };
+            return response;
         } catch (error) {
             return {
                 success: false,

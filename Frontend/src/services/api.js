@@ -36,9 +36,11 @@ apiClient.interceptors.response.use(
         // If it's a standardized backend response
         if (response.data && response.data.success !== undefined) {
             return {
-                success: true,
+                success: response.data.success,
                 data: response.data.data,
-                message: response.data.message
+                message: response.data.message,
+                pagination: response.data.pagination,
+                error: response.data.success ? undefined : (response.data.message || response.data.error)
             };
         }
         // Fallback for non-standardized/external APIs

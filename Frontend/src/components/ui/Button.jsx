@@ -9,6 +9,7 @@ const Button = ({
     loading = false,
     type = 'button',
     onClick,
+    className = '',
     ...props
 }) => {
     const classNames = [
@@ -17,6 +18,7 @@ const Button = ({
         `btn-${size}`,
         fullWidth && 'btn-full',
         loading && 'btn-loading',
+        className,
     ]
         .filter(Boolean)
         .join(' ');

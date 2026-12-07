@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Plus, Edit, Trash2, GripVertical, Save, ChevronLeft, ChevronRight } from "lucide-react";
-import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
+import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import SortableProduct from '../components/dashboard/SortableProduct';
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
-import ImageUpload from "../components/ui/ImageUpload";
 import MultiImageUpload from "../components/ui/MultiImageUpload";
 import PageLoader from "../components/ui/PageLoader";
 import productService from "../services/productService";
@@ -23,6 +24,11 @@ const ProductManager = () => {
   const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1 });
   const [showForm, setShowForm] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
+  const [isSavingOrder, setIsSavingOrder] = useState(false);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
   const [editingProduct, setEditingProduct] = useState(null);
   const [imageCarousel, setImageCarousel] = useState({});
   const [formData, setFormData] = useState({
@@ -82,6 +88,7 @@ const ProductManager = () => {
     // Prepare data for submission
     const submissionData = {
       ...formData,
+      categoryId: formData.categoryId || undefined,
       price: parseFloat(formData.price) || 0,
       stock: parseInt(formData.stock, 10) || 0,
       storeId: store?.id,
@@ -122,7 +129,7 @@ const ProductManager = () => {
       price: product.price?.toString() || "",
       stock: product.stock?.toString() || "",
       images: product.images || [],
-      categoryId: product.category_id || "",
+      categoryId: product.categoryId || product.category_id || "",
     });
   };
 
@@ -131,6 +138,7 @@ const ProductManager = () => {
 
     const submissionData = {
       ...formData,
+      categoryId: formData.categoryId || undefined,
       price: parseFloat(formData.price) || 0,
       stock: parseInt(formData.stock, 10) || 0,
       storeId: store?.id,
@@ -178,25 +186,31 @@ const ProductManager = () => {
     setImageCarousel({ ...imageCarousel, [productId]: prevIndex });
   };
 
-  const onDragEnd = (result) => {
-    if (!result.destination) return;
-
-    const items = Array.from(products);
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reorderedItem);
-
-    setProducts(items);
+  const onDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id || isSavingOrder) return;
+    setProducts(current => {
+      const from = current.findIndex(product => product.id === active.id);
+      const to = current.findIndex(product => product.id === over.id);
+      return from < 0 || to < 0 ? current : arrayMove(current, from, to);
+    });
     setIsReordering(true);
   };
 
   const saveOrder = async () => {
-    const productIds = products.map((p) => p.id);
-    const result = await productService.reorderProducts(productIds);
-    if (result.success) {
-      setIsReordering(false);
-      success("Product order saved successfully!");
-    } else {
-      showError("Failed to save product order");
+    if (isSavingOrder) return;
+    setIsSavingOrder(true);
+    try {
+      const result = await productService.reorderProducts(products.map(product => product.id));
+      if (result.success) {
+        setIsReordering(false);
+        success('Product order saved successfully!');
+      } else {
+        showError(result.error || 'Failed to save product order');
+      }
+    } catch {
+      showError('Failed to save product order. Please try again.');
+    } finally {
+      setIsSavingOrder(false);
     }
   };
 
@@ -224,6 +238,7 @@ const ProductManager = () => {
             <Button
               variant="success"
               onClick={saveOrder}
+              loading={isSavingOrder}
               className="save-order-btn"
             >
               <Save size={20} />
@@ -240,6 +255,10 @@ const ProductManager = () => {
           </Button>
         </div>
       </div>
+
+      {isReordering && (
+        <p className="product-reorder-notice" role="status">Order changed. Save your new order before switching pages.</p>
+      )}
 
       {showForm && (
         <Card className="product-form">
@@ -345,34 +364,21 @@ const ProductManager = () => {
             </Button>
           </Card>
         ) : (
-          <DragDropContext onDragEnd={onDragEnd}>
-            <Droppable droppableId="products" direction="vertical">
-              {(provided) => (
-                <div
-                  {...provided.droppableProps}
-                  ref={provided.innerRef}
-                  className="products-list"
-                >
-                  {products.map((product, index) => (
-                    <Draggable
-                      key={product.id}
-                      draggableId={product.id}
-                      index={index}
-                    >
-                      {(provided, snapshot) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          className={`draggable-wrapper ${snapshot.isDragging ? "dragging" : ""
-                            }`}
-                        >
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            <SortableContext items={products.map(product => product.id)} strategy={rectSortingStrategy}>
+              <div className="products-list">
+                  {products.map((product) => (
+                    <SortableProduct key={product.id} id={product.id} disabled={isSavingOrder}>
+                      {({ dragHandleProps }) => (
                           <Card className="product-card">
-                            <div
+                            <button
+                              type="button"
                               className="drag-handle"
-                              {...provided.dragHandleProps}
+                              {...dragHandleProps}
+                              aria-label={`Reorder ${product.name}`}
                             >
                               <GripVertical size={20} />
-                            </div>
+                            </button>
                             <div className="product-image-preview">
                               {product.images && product.images.length > 0 ? (
                                 <>
@@ -454,15 +460,12 @@ const ProductManager = () => {
                               </Button>
                             </div>
                           </Card>
-                        </div>
                       )}
-                    </Draggable>
+                    </SortableProduct>
                   ))}
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-          </DragDropContext>
+              </div>
+            </SortableContext>
+          </DndContext>
         )}
       </div>
 
@@ -470,7 +473,7 @@ const ProductManager = () => {
         <div className="pagination-controls" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
           <Button
             variant="secondary"
-            disabled={pagination.currentPage === 1}
+            disabled={loading || isReordering || isSavingOrder || pagination.currentPage === 1}
             onClick={() => setPagination(prev => ({ ...prev, currentPage: prev.currentPage - 1 }))}
           >
             Previous
@@ -478,7 +481,7 @@ const ProductManager = () => {
           <span style={{ alignSelf: 'center' }}>Page {pagination.currentPage} of {pagination.totalPages}</span>
           <Button
             variant="secondary"
-            disabled={pagination.currentPage === pagination.totalPages}
+            disabled={loading || isReordering || isSavingOrder || pagination.currentPage === pagination.totalPages}
             onClick={() => setPagination(prev => ({ ...prev, currentPage: prev.currentPage + 1 }))}
           >
             Next
@@ -489,11 +492,12 @@ const ProductManager = () => {
       {/* Edit Product Modal */}
       {editingProduct && (
         <div className="modal-overlay" onClick={closeEditModal}>
-          <Card className="edit-modal">
+          <Card className="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-product-title" onClick={event => event.stopPropagation()}>
             <div className="modal-header">
-              <h2>Edit Product</h2>
+              <h2 id="edit-product-title">Edit Product</h2>
               <button
                 className="modal-close"
+                aria-label="Close product editor"
                 onClick={closeEditModal}
                 type="button"
               >

@@ -33,6 +33,7 @@ const updateProductSchema = z.object({
 const reorderProductsSchema = z.object({
     productIds: z.array(z.string().uuid())
         .min(1, { message: 'At least one product ID is required' })
+        .refine(ids => new Set(ids).size === ids.length, { message: 'Product IDs must be unique' })
 });
 
 module.exports = {
