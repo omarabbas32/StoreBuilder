@@ -65,15 +65,15 @@ export default function LandingPage() {
             <main id="main-content">
                 <section className="lp-hero lp-container" aria-labelledby="hero-title">
                     <div className="lp-hero-copy">
-                        <span className="lp-eyebrow"><span className="lp-live-dot" /> A little idea. A whole new beginning.</span>
-                        <h1 id="hero-title">Your next<br /><span>big thing</span><br />starts here.</h1>
-                        <p>Turn the thing you love into a store people love. Build your brand, make it yours, and bring it to the world. All with Storely.</p>
-                        <div className="lp-hero-actions"><Link to="/register" className="lp-button lp-button-violet">Build your store <ArrowUpRight size={20} /></Link><Link to="/demo" className="lp-text-link">Take a look around <ArrowRight size={18} /></Link></div>
+                        <span className="lp-eyebrow"><span className="lp-live-dot" /> YOUR AI-ASSISTED STORE BUILDER</span>
+                        <h1 id="hero-title">Your store.<br /><span>Built with AI.</span><br />Made yours.</h1>
+                        <p>Tell Storely what you want to sell. Your AI assistant helps you create your store, write product descriptions, and shape your design. You make it your own.</p>
+                        <div className="lp-hero-actions"><Link to="/register" className="lp-button lp-button-violet">Build with AI <ArrowUpRight size={20} /></Link><Link to="/demo" className="lp-text-link">Take a look around <ArrowRight size={18} /></Link></div>
                         <div className="lp-hero-notes"><span><Check size={15} /> No coding needed</span><span><Check size={15} /> Your brand, your rules</span></div>
                     </div>
                     <div className="lp-hero-art">
                         <div className="lp-orbit" aria-hidden="true" />
-                        <div className="lp-art-note"><Sparkles size={15} /> From idea to <em>open for business.</em></div>
+                        <div className="lp-art-note"><Sparkles size={15} /> Your idea. <em>A little help from AI.</em></div>
                         <div className="lp-browser" style={{ '--preview-color': palette.color, '--preview-accent': palette.accent }}>
                             <div className="lp-browser-chrome"><span className="lp-window-dots"><i /><i /><i /></span><span><Globe2 size={11} /> your-brand.storely</span><ArrowUpRight size={13} /></div>
                             <div className="lp-demo-nav"><strong>aeterna<span> / </span></strong><span>Objects for everyday living</span><ShoppingBag size={15} /></div>
@@ -96,9 +96,9 @@ export default function LandingPage() {
                 <section className="lp-section lp-container" id="made-with-storely" aria-labelledby="stores-title"><div className="lp-section-heading"><div><span className="lp-eyebrow">IN GOOD CREATIVE COMPANY.</span><h2 id="stores-title">Real ideas.<br />Real little corners of the internet.</h2></div><p>Every store starts with someone deciding to give it a go. Explore what they're making.</p></div>
                     {status === 'loading' ? <div className="lp-stores" role="status" aria-label="Loading stores">{[0, 1, 2].map(index => <div className="lp-store-skeleton" key={index} />)}<span className="lp-sr-only">Loading stores...</span></div> : status === 'error' ? <div className="lp-store-empty" role="status"><Store size={28} /><h3>The store gallery is taking a moment.</h3><p>You can still get started while we reconnect.</p><button type="button" className="lp-text-link" onClick={() => setRetry(value => value + 1)}>Try again <ArrowRight size={16} /></button></div> : stores.length ? <div className="lp-stores">{stores.map((store, index) => <Link className={`lp-store lp-store-${index}`} key={store.id} to={`/s/${store.slug}`}><div className="lp-store-cover"><span>{store.name?.slice(0, 1).toUpperCase() || 'S'}</span><span className="lp-store-visit"><ArrowUpRight size={23} /></span><small>MADE WITH STORELY</small></div><div className="lp-store-info"><h3>{store.name}</h3><p>{store.tagline || store.description || 'A world of their own. Step inside.'}</p><span>Explore store <ArrowRight size={16} /></span></div></Link>)}</div> : <div className="lp-store-empty"><Store size={28} /><h3>This could be your corner.</h3><p>Be among the first to bring your idea to life on Storely.</p><Link className="lp-text-link" to="/register">Create your store <ArrowRight size={16} /></Link></div>}
                 </section>
-                <section className="lp-final lp-container"><div className="lp-final-orb" aria-hidden="true" /><span className="lp-eyebrow">YOUR IDEA DESERVES TO BE OUT THERE.</span><h2>Make a little space<br />for your <em>big thing.</em></h2><p>The first step doesn't have to be perfect. It just has to be yours.</p><Link to="/register" className="lp-button lp-button-lime">Let's build your store <ArrowUpRight size={20} /></Link><span className="lp-final-note"><Check size={14} /> No coding. Just you and an idea.</span></section>
+                <section className="lp-final lp-container"><div className="lp-final-orb" aria-hidden="true" /><span className="lp-eyebrow">YOUR IDEA. YOUR AI CREATIVE PARTNER.</span><h2>Your next chapter.<br />A little help from <em>AI.</em></h2><p>Let AI help with setup, product copy, and design. Keep control of every detail.</p><Link to="/register" className="lp-button lp-button-lime">Create your store with AI <ArrowUpRight size={20} /></Link><span className="lp-final-note"><Check size={14} /> Your ideas. AI assistance. No coding.</span></section>
             </main>
-            <footer className="lp-container lp-footer"><Link to="/" aria-label="Storely home"><Brand /></Link><p>A home for your next big thing.</p><nav aria-label="Footer navigation"><Link to="/login">Log in</Link><Link to="/register">Create a store</Link><a href="#main-content">Back to top <ArrowUpRight size={14} /></a></nav><span>© {new Date().getFullYear()} Storely</span></footer>
+            <footer className="lp-container lp-footer"><Link to="/" aria-label="Storely home"><Brand /></Link><p>Your AI partner for building a store.</p><nav aria-label="Footer navigation"><Link to="/login">Log in</Link><Link to="/register">Create a store</Link><a href="#main-content">Back to top <ArrowUpRight size={14} /></a></nav><span>© {new Date().getFullYear()} Storely</span></footer>
         </div>
     );
 }
