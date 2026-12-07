@@ -86,6 +86,27 @@ docker compose exec frontend wget -qO- http://localhost/api/health
 
 No host ports are published by this Compose file; Dokploy supplies public routing on the VPS.
 
+## Separate Dokploy API and frontend applications
+
+If deploying two Dokploy Applications instead of the Compose service, build each from its own directory (`Backend` and `Frontend`). Route the API domain to container port 3000 and the frontend domain to port 80. Provision PostgreSQL separately, set the API's database environment variables, and apply `prisma migrate deploy` before starting the API against a fresh database.
+
+For `storelyy.duckdns.org` and `api.storelyy.duckdns.org`, set these **frontend build arguments**:
+
+```env
+VITE_API_URL=https://api.storelyy.duckdns.org/api
+VITE_APP_DOMAIN=storelyy.duckdns.org
+```
+
+Set this runtime environment variable on the **API**:
+
+```env
+FRONTEND_URL=https://storelyy.duckdns.org
+```
+
+Rebuild the frontend after changing `VITE_*` settings; changing runtime variables alone does not update an existing Vite bundle. With an absolute API URL, the frontend Dockerfile uses a standalone Nginx configuration without the Compose-only `backend` hostname. Configure Google callback URLs against the API domain when Google login is enabled.
+
+The application root opens the platform landing page/dashboard. Stores remain accessible at `/s/<actual-store-slug>` or as configured store subdomains. DuckDNS allocations are recognized as application roots automatically; `VITE_APP_DOMAIN` explicitly configures the root for other multi-label domains too.
+
 ## Database and persistence
 
 - This deployment uses the checked-in Prisma baseline and is intended for a **fresh database**. Do not point it at an existing database without first comparing its schema and baselining its migration history.
