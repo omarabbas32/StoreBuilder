@@ -246,19 +246,26 @@ class ProductService {
 
         // Business Rule 3: Owner must own the store
         const store = await this.storeModel.findById(storeIds[0]);
-        if (store.owner_id !== ownerId) {
+        if (!store || store.owner_id !== ownerId) {
             throw new AppError('You do not own this store', 403);
         }
 
-        // Business Rule 4: Atomic transaction
-        await this.prisma.$transaction(
-            productIds.map((id, index) =>
-                this.prisma.product.update({
-                    where: { id },
+        // Reorder the submitted products within their existing slots so dragging
+        // on page two does not move those products ahead of page one.
+        await this.prisma.$transaction(async tx => {
+            const orderedProducts = await tx.product.findMany({
+                where: { store_id: storeIds[0] },
+                orderBy: [{ sort_order: 'asc' }, { created_at: 'desc' }]
+            });
+            const selectedIds = new Set(productIds);
+            let selectedIndex = 0;
+            await Promise.all(orderedProducts.map((product, index) =>
+                tx.product.update({
+                    where: { id: selectedIds.has(product.id) ? productIds[selectedIndex++] : product.id },
                     data: { sort_order: index }
                 })
-            )
-        );
+            ));
+        });
 
         return { success: true, message: 'Products reordered successfully' };
     }
