@@ -57,8 +57,10 @@ services:
   frontend:
     build:
       context: ./Frontend
+      target: compose
       args:
         VITE_API_URL: /api
+        VITE_APP_DOMAIN: ${FRONTEND_URL}
     restart: unless-stopped
     expose:
       - "80"

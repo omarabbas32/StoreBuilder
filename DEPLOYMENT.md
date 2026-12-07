@@ -70,7 +70,7 @@ npm ci
 npm run build
 ```
 
-It outputs `Frontend/dist`. The frontend Dockerfile builds it with `VITE_API_URL=/api` and serves it using Nginx with React route fallback and API proxying. Vite's development server is not used in production.
+It outputs `Frontend/dist`. Compose selects the Dockerfile's `compose` stage, which builds with `VITE_API_URL=/api` and serves it using Nginx with React route fallback and API proxying. The default `standalone` stage serves the frontend without an internal API proxy. Vite's development server is not used in production.
 
 The backend runs source JavaScript directly. `npm ci` generates the Prisma client, `prisma migrate deploy` applies database migrations, and `node server.js` starts the API. Its Docker image retains the Prisma CLI for the separate migration service.
 
@@ -85,6 +85,29 @@ docker compose exec frontend wget -qO- http://localhost/api/health
 ```
 
 No host ports are published by this Compose file; Dokploy supplies public routing on the VPS.
+
+## Separate Dokploy API and frontend applications
+
+If deploying two Dokploy Applications instead of the Compose service, build each from its own directory (`Backend` and `Frontend`). Route the API domain to container port 3000 and the frontend domain to port 80. Provision PostgreSQL separately, set the API's database environment variables, and apply `prisma migrate deploy` before starting the API against a fresh database.
+
+For `storelyy.duckdns.org` and `api.storelyy.duckdns.org`, set these **frontend build arguments**:
+
+```env
+VITE_API_URL=https://api.storelyy.duckdns.org/api
+VITE_APP_DOMAIN=storelyy.duckdns.org
+```
+
+Set this runtime environment variable on the **API**:
+
+```env
+FRONTEND_URL=https://storelyy.duckdns.org
+```
+
+Rebuild the frontend after changing `VITE_*` settings; changing runtime variables alone does not update an existing Vite bundle. Leave Docker Build Stage empty (or select `standalone`) for separate Dokploy applications. The default image uses a standalone Nginx configuration without the Compose-only `backend` hostname, regardless of the API URL. Configure Google callback URLs against the API domain when Google login is enabled.
+
+If both applications use `storelyy.duckdns.org`, set `VITE_API_URL=https://storelyy.duckdns.org/api`. In Dokploy, route `/` to web port 80 and `/api` to API port 3000. Leave Internal Path empty and Strip Path disabled so the API receives its `/api` prefix. If using local uploaded assets, add a `/uploads` route to the API too. Enable HTTPS on the routes. Build arguments remain required when choosing a different API URL, but missing build arguments no longer prevent Nginx from starting.
+
+The application root opens the platform landing page/dashboard. Stores remain accessible at `/s/<actual-store-slug>` or as configured store subdomains. DuckDNS allocations are recognized as application roots automatically; `VITE_APP_DOMAIN` explicitly configures the root for other multi-label domains too.
 
 ## Database and persistence
 
