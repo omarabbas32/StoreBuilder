@@ -70,7 +70,7 @@ npm ci
 npm run build
 ```
 
-It outputs `Frontend/dist`. The frontend Dockerfile builds it with `VITE_API_URL=/api` and serves it using Nginx with React route fallback and API proxying. Vite's development server is not used in production.
+It outputs `Frontend/dist`. Compose selects the Dockerfile's `compose` stage, which builds with `VITE_API_URL=/api` and serves it using Nginx with React route fallback and API proxying. The default `standalone` stage serves the frontend without an internal API proxy. Vite's development server is not used in production.
 
 The backend runs source JavaScript directly. `npm ci` generates the Prisma client, `prisma migrate deploy` applies database migrations, and `node server.js` starts the API. Its Docker image retains the Prisma CLI for the separate migration service.
 
@@ -103,7 +103,9 @@ Set this runtime environment variable on the **API**:
 FRONTEND_URL=https://storelyy.duckdns.org
 ```
 
-Rebuild the frontend after changing `VITE_*` settings; changing runtime variables alone does not update an existing Vite bundle. With an absolute API URL, the frontend Dockerfile uses a standalone Nginx configuration without the Compose-only `backend` hostname. Configure Google callback URLs against the API domain when Google login is enabled.
+Rebuild the frontend after changing `VITE_*` settings; changing runtime variables alone does not update an existing Vite bundle. Leave Docker Build Stage empty (or select `standalone`) for separate Dokploy applications. The default image uses a standalone Nginx configuration without the Compose-only `backend` hostname, regardless of the API URL. Configure Google callback URLs against the API domain when Google login is enabled.
+
+If both applications use `storelyy.duckdns.org`, set `VITE_API_URL=https://storelyy.duckdns.org/api`. In Dokploy, route `/` to web port 80 and `/api` to API port 3000. Leave Internal Path empty and Strip Path disabled so the API receives its `/api` prefix. If using local uploaded assets, add a `/uploads` route to the API too. Enable HTTPS on the routes. Build arguments remain required when choosing a different API URL, but missing build arguments no longer prevent Nginx from starting.
 
 The application root opens the platform landing page/dashboard. Stores remain accessible at `/s/<actual-store-slug>` or as configured store subdomains. DuckDNS allocations are recognized as application roots automatically; `VITE_APP_DOMAIN` explicitly configures the root for other multi-label domains too.
 
