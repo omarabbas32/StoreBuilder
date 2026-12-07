@@ -2,6 +2,11 @@ const { asyncHandler } = require('../middleware/errorHandler');
 const { generateToken } = require('../utils/auth.utils');
 const UserResponseDTO = require('../dtos/user/UserResponse.dto');
 
+const frontendCallbackUrl = new URL(
+    '/auth/callback',
+    process.env.FRONTEND_URL || 'http://localhost:5173'
+).toString();
+
 class GoogleOAuthController {
     constructor(googleOAuthService) {
         this.googleOAuthService = googleOAuthService;
@@ -36,7 +41,7 @@ class GoogleOAuthController {
         const { code } = req.query;
 
         if (!code) {
-            return res.redirect(`http://localhost:5173/auth/callback?error=missing_code`);
+            return res.redirect(`${frontendCallbackUrl}?error=missing_code`);
         }
 
         try {
@@ -53,10 +58,10 @@ class GoogleOAuthController {
                 role: user.role
             }));
 
-            res.redirect(`http://localhost:5173/auth/callback?token=${jwtToken}&user=${userData}&role=customer`);
+            res.redirect(`${frontendCallbackUrl}?token=${jwtToken}&user=${userData}&role=customer`);
         } catch (error) {
             console.error('Customer OAuth callback error:', error);
-            res.redirect(`http://localhost:5173/auth/callback?error=${encodeURIComponent(error.message)}`);
+            res.redirect(`${frontendCallbackUrl}?error=${encodeURIComponent(error.message)}`);
         }
     });
 
@@ -67,7 +72,7 @@ class GoogleOAuthController {
         const { code } = req.query;
 
         if (!code) {
-            return res.redirect(`http://localhost:5173/auth/callback?error=missing_code`);
+            return res.redirect(`${frontendCallbackUrl}?error=missing_code`);
         }
 
         try {
@@ -84,10 +89,10 @@ class GoogleOAuthController {
                 role: user.role
             }));
 
-            res.redirect(`http://localhost:5173/auth/callback?token=${jwtToken}&user=${userData}&role=owner`);
+            res.redirect(`${frontendCallbackUrl}?token=${jwtToken}&user=${userData}&role=owner`);
         } catch (error) {
             console.error('Owner OAuth callback error:', error);
-            res.redirect(`http://localhost:5173/auth/callback?error=${encodeURIComponent(error.message)}`);
+            res.redirect(`${frontendCallbackUrl}?error=${encodeURIComponent(error.message)}`);
         }
     });
 
@@ -99,7 +104,7 @@ class GoogleOAuthController {
         const { code, state } = req.query;
 
         if (!code) {
-            return res.redirect(`http://localhost:5173/auth/callback?error=missing_code`);
+            return res.redirect(`${frontendCallbackUrl}?error=missing_code`);
         }
 
         let role = 'customer'; // Default role
@@ -128,10 +133,10 @@ class GoogleOAuthController {
                 role: user.role
             }));
 
-            res.redirect(`http://localhost:5173/auth/callback?token=${jwtToken}&user=${userData}&role=${role}`);
+            res.redirect(`${frontendCallbackUrl}?token=${jwtToken}&user=${userData}&role=${role}`);
         } catch (error) {
             console.error('Google OAuth callback error:', error);
-            res.redirect(`http://localhost:5173/auth/callback?error=${encodeURIComponent(error.message)}`);
+            res.redirect(`${frontendCallbackUrl}?error=${encodeURIComponent(error.message)}`);
         }
     });
 
