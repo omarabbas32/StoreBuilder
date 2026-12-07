@@ -1,5 +1,7 @@
 # 🛒 Storely - The Ultimate Multi-Tenant E-commerce Builder
 
+For VPS hosting, see [Deploy with Dokploy](DEPLOYMENT.md) for the Docker build, API/frontend routing, PostgreSQL, and HTTPS setup.
+
 Storely is a high-performance, AI-driven e-commerce platform designed for multi-tenancy. It allows users to create, customize, and manage beautiful online stores in seconds. From AI-powered onboarding to a real-time visual customizer, Storely provides a premium experience for both store owners and customers.
 
 ---

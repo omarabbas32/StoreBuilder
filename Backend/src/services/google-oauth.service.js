@@ -19,11 +19,6 @@ class GoogleOAuthService {
         this.storeModel = storeModel;
         this.emailService = emailService;
 
-        console.log('[DEBUG_OAUTH] Initializing with:');
-        console.log(`  Client ID: "${process.env.GOOGLE_CLIENT_ID}" (Length: ${process.env.GOOGLE_CLIENT_ID?.length})`);
-        console.log(`  Client Secret: "${process.env.GOOGLE_CLIENT_SECRET?.substring(0, 7)}...${process.env.GOOGLE_CLIENT_SECRET?.slice(-5)}" (Length: ${process.env.GOOGLE_CLIENT_SECRET?.length})`);
-        console.log(`  Callback URL: "${process.env.GOOGLE_CALLBACK_URL}" (Length: ${process.env.GOOGLE_CALLBACK_URL?.length})`);
-
         this.client = new OAuth2Client(
             process.env.GOOGLE_CLIENT_ID?.trim(),
             process.env.GOOGLE_CLIENT_SECRET?.trim(),

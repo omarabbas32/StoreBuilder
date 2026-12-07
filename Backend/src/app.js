@@ -42,6 +42,16 @@ app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Readiness probe bypasses tenant lookup and verifies database connectivity.
+app.get('/api/health', async (req, res) => {
+    try {
+        await require('./db/prismaClient').$queryRaw`SELECT 1`;
+        res.json({ status: 'ok' });
+    } catch {
+        res.status(503).json({ status: 'unavailable' });
+    }
+});
+
 // Global Multi-tenancy Isolation
 app.use(tenantMiddleware);
 
