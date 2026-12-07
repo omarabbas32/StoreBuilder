@@ -20,7 +20,7 @@ class OnboardingService {
     /**
      * AI Assistant Chat for Dashboard
      */
-    async assistantChat(messages, userId, provider = 'gemini') {
+    async assistantChat(messages, userId, provider) {
         // Fetch context: User's stores
         const stores = await this.storeService.getStoresByOwner(userId);
 

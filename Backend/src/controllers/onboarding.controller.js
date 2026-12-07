@@ -17,7 +17,7 @@ class OnboardingController {
     });
 
     assistantChat = asyncHandler(async (req, res) => {
-        const { messages, provider = 'gemini' } = req.body;
+        const { messages, provider } = req.body;
         const result = await this.onboardingService.assistantChat(messages, req.user.id, provider);
         res.status(200).json({ success: true, data: result });
     });

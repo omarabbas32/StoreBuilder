@@ -26,7 +26,7 @@ const AIAssistant = () => {
     const [pendingActions, setPendingActions] = useState([]); // Array of { id, action }
     const [retryCountdown, setRetryCountdown] = useState(0);
     const [showHistory, setShowHistory] = useState(false);
-    const [aiProvider, setAiProvider] = useState(localStorage.getItem('ai_provider') || 'gemini');
+    const [aiProvider, setAiProvider] = useState(() => localStorage.getItem('ai_provider') || '');
     const [isSuccess, setIsSuccess] = useState(false);
     const messagesEndRef = useRef(null);
 
@@ -227,7 +227,7 @@ const AIAssistant = () => {
 
         try {
             const history = messages.concat(userMessage);
-            const response = await onboardingService.assistantChat(history, aiProvider);
+            const response = await onboardingService.assistantChat(history, aiProvider || undefined);
 
             if (response.success && response.data) {
                 const innerResult = response.data;
@@ -353,6 +353,7 @@ const AIAssistant = () => {
                                 background: '#f8f9fa'
                             }}
                         >
+                            <option value="">Server default</option>
                             <option value="gemini">⚡ Gemini</option>
                             <option value="openai">🤖 GPT-4</option>
                             <option value="groq">🚀 Groq</option>

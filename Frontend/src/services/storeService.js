@@ -128,7 +128,7 @@ const storeService = {
     return result;
   },
 
-  async aiChat(messages, provider = 'gemini') {
+  async aiChat(messages, provider) {
     return await apiClient.post('/onboarding/assistant-chat', { messages, provider });
   },
 

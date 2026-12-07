@@ -57,7 +57,7 @@ const onboardingService = {
     /**
      * Send chat messages to AI Assistant
      */
-    async assistantChat(messages, provider = 'gemini') {
+    async assistantChat(messages, provider) {
         try {
             const response = await apiClient.post('/onboarding/assistant-chat', { messages, provider });
             return response;
