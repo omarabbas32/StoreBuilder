@@ -42,6 +42,8 @@ Dokploy writes the editor contents to `.env`. Compose explicitly loads this file
 
 For Google login, register `https://example.com/api/auth/google/callback` as an authorized redirect URI and use that value in `GOOGLE_CALLBACK_URL`.
 
+To use Groq by default, set `AI_PROVIDER=groq` and provide `GROQ_API_KEY` in the Compose service's Environment editor or the API application's environment. Set these in `Backend/.env` for local development. Restart the backend locally or redeploy after changing the environment. In the dashboard AI Assistant, choose **Server default** to follow `AI_PROVIDER` if your browser has a provider selected. The optional `GROQ_MODEL` defaults to `openai/gpt-oss-120b`.
+
 The API redirects back to `${FRONTEND_URL}/auth/callback` after Google authentication, including on errors. For the shared DuckDNS domain, set API `GOOGLE_CALLBACK_URL=https://storelyy.duckdns.org/api/auth/google/callback` and `FRONTEND_URL=https://storelyy.duckdns.org`. Register the exact callback URI in Google Cloud's OAuth web client settings; the frontend `/auth/callback` route is a separate destination and is not the Google redirect URI. Redeploy the API after updating these runtime settings and start a new sign-in attempt.
 
 ## 4. Add your domain and deploy

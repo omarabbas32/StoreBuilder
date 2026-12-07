@@ -13,6 +13,7 @@ class AIService {
         this.groq = process.env.GROQ_API_KEY
             ? new Groq({ apiKey: process.env.GROQ_API_KEY })
             : null;
+        this.groqModel = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
         this.genAI = process.env.GEMINI_API_KEY
             ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
             : null;
@@ -94,7 +95,7 @@ class AIService {
         4. No markdown formatting in the 'message' field, just plain text.`;
 
         const model = provider === 'openai' ? 'gpt-4o-mini' :
-            provider === 'groq' ? 'llama-3.3-70b-versatile' :
+            provider === 'groq' ? this.groqModel :
                 provider === 'gemini' ? 'gemini-2.0-flash' :
                     'google/gemini-2.0-flash-exp:free';
 
@@ -324,7 +325,7 @@ class AIService {
                 }
 
                 const completion = await this.groq.chat.completions.create({
-                    model: 'llama-3.3-70b-versatile',
+                    model: this.groqModel,
                     messages: [
                         { role: 'system', content: systemPrompt },
                         ...sanitizedMessages
@@ -341,7 +342,7 @@ class AIService {
                 return { success: true, data: parsedData };
             }
 
-            // OpenAI Provider (manual select only)
+            // OpenAI Provider
             if (provider === 'openai') {
                 if (!process.env.OPENAI_API_KEY) {
                     return { success: false, error: 'OpenAI API key missing.' };
@@ -360,6 +361,10 @@ class AIService {
 
         } catch (error) {
             console.error('[AIService] Assistant Chat Fatal Error:', error.message);
+            const code = error.code || error.error?.code || error.error?.error?.code;
+            if (provider === 'groq' && code === 'model_not_found') {
+                return { success: false, error: 'The configured Groq model is unavailable. Set GROQ_MODEL to a supported model and redeploy the API.' };
+            }
             return { success: false, error: `I'm having trouble connecting to my brain right now. Please try again in 10 seconds.` };
         }
     }
