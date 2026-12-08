@@ -1,8 +1,8 @@
 .landing-page {
-    --lp-ink: #242328;
-    --lp-muted: #716d77;
-    --lp-purple: #7650ce;
-    --lp-paper: #fbfaf7;
+    --lp-ink: var(--storely-ink);
+    --lp-muted: var(--storely-muted);
+    --lp-purple: var(--storely-violet);
+    --lp-paper: var(--storely-paper);
     color: var(--lp-ink);
     background: var(--lp-paper);
     overflow-x: clip;
@@ -20,9 +20,6 @@
 .landing-page .lp-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .landing-page .lp-header { border-bottom: 1px solid #eae7e1; }
 .landing-page .lp-nav { min-height: 94px; display: flex; justify-content: space-between; align-items: center; gap: 28px; position: relative; }
-.landing-page .lp-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 30px; font-weight: 750; letter-spacing: -1.8px; }
-.landing-page .lp-brand-mark { display: grid; place-items: center; width: 36px; height: 36px; background: var(--lp-purple); color: #fff; border-radius: 11px 11px 4px 11px; margin-right: 2px; }
-.landing-page .lp-brand-dot { color: var(--lp-purple); margin-left: -7px; }
 .landing-page .lp-nav-links, .landing-page .lp-nav-actions { display: flex; align-items: center; gap: 30px; }
 .landing-page .lp-nav-links { font-size: 13px; font-weight: 550; }
 .landing-page .lp-nav-links a:hover, .landing-page .lp-login:hover { color: var(--lp-purple); }
@@ -158,7 +155,7 @@
 .landing-page .lp-final-orb { position: absolute; border: 1px solid #8e6fa929; width: 480px; height: 480px; top: -140px; right: -160px; border-radius: 50%; z-index: -1; }
 .landing-page .lp-final-orb::after { content: ''; position: absolute; inset: 35px; border: 1px solid #8e6fa929; border-radius: 50%; }
 .landing-page .lp-footer { display: flex; align-items: center; gap: 30px; padding-block: 45px; }
-.landing-page .lp-footer .lp-brand { font-size: 26px; }
+.landing-page .lp-footer .storely-brand { font-size: 26px; }
 .landing-page .lp-footer p { font-size: 10px; color: var(--lp-muted); flex: 1; }
 .landing-page .lp-footer nav { display: flex; align-items: center; gap: 22px; font-size: 11px; }
 .landing-page .lp-footer nav a:last-child { display: flex; align-items: center; gap: 5px; }
@@ -209,8 +206,8 @@
 @media (max-width: 600px) {
     .landing-page .lp-container { width: calc(100% - 40px); }
     .landing-page .lp-nav { min-height: 78px; }
-    .landing-page .lp-brand { font-size: 27px; }
-    .landing-page .lp-brand-mark { width: 32px; height: 32px; }
+    .landing-page .storely-brand { font-size: 27px; }
+    .landing-page .storely-brand-mark { width: 32px; height: 32px; }
     .landing-page .lp-menu-toggle { display: grid; place-items: center; }
     .landing-page .lp-nav-actions { gap: 16px; }
     .landing-page .lp-nav-links { display: none; position: absolute; top: calc(100% - 1px); left: -20px; right: -20px; z-index: 20; padding: 15px 25px 22px; background: var(--lp-paper); border-bottom: 1px solid #eae7e1; box-shadow: 0 15px 20px #29232d0a; }

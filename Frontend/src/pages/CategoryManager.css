@@ -18,7 +18,7 @@
 
 .category-manager .categories-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: var(--space-6);
 }
 
@@ -105,7 +105,7 @@
 
 .category-manager .form-grid {
     display: grid;
-    grid-template-columns: 1fr 200px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 200px);
     gap: var(--space-6);
     margin-bottom: var(--space-6);
 }
@@ -174,15 +174,15 @@
 }
 
 @media (max-width: 640px) {
-    .form-grid {
+    .category-manager .form-grid {
         grid-template-columns: 1fr;
     }
 
-    .form-image {
+    .category-manager .form-image {
         order: -1;
     }
 
-    .categories-grid {
+    .category-manager .categories-grid {
         grid-template-columns: 1fr;
     }
 }

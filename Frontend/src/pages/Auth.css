@@ -121,3 +121,31 @@
         font-size: var(--text-2xl);
     }
 }
+.merchant-auth {
+    min-height: 100dvh;
+    background: var(--storely-paper);
+    padding: clamp(12px, 5vw, 32px);
+}
+
+.merchant-auth .auth-card {
+    padding: clamp(20px, 5vw, 38px);
+    overflow-wrap: anywhere;
+}
+
+.merchant-auth-brand {
+    display: inline-block;
+    margin-bottom: 20px;
+    text-decoration: none;
+}
+
+.merchant-auth h1 {
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+}
+
+.merchant-auth .demo-login-section {
+    background: var(--storely-lilac);
+    border-color: #e3d9f3;
+    padding: clamp(12px, 4vw, 24px);
+}

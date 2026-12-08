@@ -1,3 +1,4 @@
+import StorelyBrand from '../components/common/StorelyBrand';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -53,9 +54,10 @@ const LoginPage = () => {
     };
 
     return (
-        <div className="auth-container">
+        <div className="auth-container merchant-auth storely-ui">
             <Card className="auth-card">
                 <div className="auth-header">
+                    <Link className="merchant-auth-brand" to="/" aria-label="Storely home"><StorelyBrand /></Link>
                     <h1>Welcome Back</h1>
                     <p className="text-muted">Sign in to your Storely account</p>
                 </div>

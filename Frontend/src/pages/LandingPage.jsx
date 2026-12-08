@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight, Check, Globe2, LayoutTemplate, Menu, Package, Palette, ShoppingBag, Sparkles, Store, X, Zap } from 'lucide-react';
+import StorelyBrand from '../components/common/StorelyBrand';
 import storeService from '../services/storeService';
 import './LandingPage.css';
 
@@ -9,7 +10,6 @@ const palettes = [
     { name: 'Lilac', color: '#ddd5f3', accent: '#6550a0' },
     { name: 'Mint', color: '#d4e5d9', accent: '#3f6d53' },
 ];
-const Brand = () => <span className="lp-brand"><span className="lp-brand-mark"><ShoppingBag size={20} strokeWidth={2.2} /></span>storely<span className="lp-brand-dot">.</span></span>;
 const features = [
     { title: 'A head start, courtesy of AI.', text: 'Talk through your idea. Get help shaping your store, writing descriptions, and finding your direction.', icon: Sparkles, type: 'ai', label: 'YOUR CREATIVE SIDEKICK' },
     { title: 'Built to fit your kind of brand.', text: 'Pick a theme. Find your colors. Move things around. Make every detail feel unmistakably yours.', icon: LayoutTemplate, type: 'design', label: 'ROOM TO MAKE IT YOURS' },
@@ -50,7 +50,7 @@ export default function LandingPage() {
         <div className="landing-page">
             <a className="lp-skip" href="#main-content">Skip to content</a>
             <header className="lp-header"><div className="lp-container lp-nav">
-                <Link to="/" aria-label="Storely home"><Brand /></Link>
+                <Link to="/" aria-label="Storely home"><StorelyBrand /></Link>
                 <nav className={`lp-nav-links${menuOpen ? ' is-open' : ''}`} id="landing-navigation" aria-label="Main navigation">
                     <a href="#possibilities" onClick={() => setMenuOpen(false)}>Why Storely</a>
                     <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
@@ -98,7 +98,7 @@ export default function LandingPage() {
                 </section>
                 <section className="lp-final lp-container"><div className="lp-final-orb" aria-hidden="true" /><span className="lp-eyebrow">YOUR IDEA. YOUR AI CREATIVE PARTNER.</span><h2>Your next chapter.<br />A little help from <em>AI.</em></h2><p>Let AI help with setup, product copy, and design. Keep control of every detail.</p><Link to="/register" className="lp-button lp-button-lime">Create your store with AI <ArrowUpRight size={20} /></Link><span className="lp-final-note"><Check size={14} /> Your ideas. AI assistance. No coding.</span></section>
             </main>
-            <footer className="lp-container lp-footer"><Link to="/" aria-label="Storely home"><Brand /></Link><p>Your AI partner for building a store.</p><nav aria-label="Footer navigation"><Link to="/login">Log in</Link><Link to="/register">Create a store</Link><a href="#main-content">Back to top <ArrowUpRight size={14} /></a></nav><span>© {new Date().getFullYear()} Storely</span></footer>
+            <footer className="lp-container lp-footer"><Link to="/" aria-label="Storely home"><StorelyBrand /></Link><p>Your AI partner for building a store.</p><nav aria-label="Footer navigation"><Link to="/login">Log in</Link><Link to="/register">Create a store</Link><a href="#main-content">Back to top <ArrowUpRight size={14} /></a></nav><span>© {new Date().getFullYear()} Storely</span></footer>
         </div>
     );
 }

@@ -1,0 +1,59 @@
+/* The platform palette is scoped to Storely's own screens. */
+.storely-ui {
+    --color-primary: var(--storely-violet);
+    --color-primary-dark: var(--storely-violet-dark);
+    --color-primary-light: #9373db;
+    --color-accent: #385f39;
+    --color-accent-dark: #29452a;
+    --color-bg-alt: var(--storely-paper);
+    --color-text: var(--storely-ink);
+    --color-text-muted: var(--storely-muted);
+    --color-border: var(--storely-border);
+    --color-border-light: var(--storely-border);
+    --color-border-dark: #d9d4ca;
+    --radius-md: 9px;
+    --radius-lg: 14px;
+    --radius-xl: 17px;
+    --shadow-sm: 0 1px 2px #24232808;
+    color: var(--storely-ink);
+    font-family: var(--font-sans);
+}
+
+.storely-ui .card {
+    min-width: 0;
+}
+
+.storely-ui .btn {
+    max-width: 100%;
+    white-space: normal;
+    touch-action: manipulation;
+}
+
+.storely-ui .btn svg {
+    flex-shrink: 0;
+}
+
+.storely-ui .btn:where(.btn-secondary) {
+    background: var(--storely-sand);
+}
+
+.storely-ui .btn-loading .btn-spinner {
+    color: var(--color-primary);
+}
+
+.storely-ui .btn-primary.btn-loading .btn-spinner,
+.storely-ui .btn-danger.btn-loading .btn-spinner {
+    color: #fff;
+}
+
+.storely-ui .save-btn-modern.btn-loading {
+    color: transparent;
+}
+
+@media (max-width: 767px) {
+    .storely-ui :is(input:not([type='checkbox'], [type='radio'], [type='color'], [type='range']), textarea, select) {
+        min-width: 0;
+        max-width: 100%;
+        font-size: 1rem;
+    }
+}
