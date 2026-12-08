@@ -105,7 +105,7 @@ const NotificationDropdown = () => {
 
     return (
         <div className="notification-wrapper" ref={dropdownRef}>
-            <button className="topbar-icon-btn" onClick={toggleDropdown}>
+            <button type="button" className="topbar-icon-btn" aria-label="Notifications" aria-expanded={isOpen} onClick={toggleDropdown}>
                 <Bell size={20} />
                 {unreadCount > 0 && <span className="notification-badge">{unreadCount > 9 ? '9+' : unreadCount}</span>}
             </button>
@@ -119,7 +119,7 @@ const NotificationDropdown = () => {
                                 Mark all as read
                             </button>
                         )}
-                        <button className="close-dropdown-btn" onClick={() => setIsOpen(false)}>
+                        <button type="button" className="close-dropdown-btn" aria-label="Close notifications" onClick={() => setIsOpen(false)}>
                             <X size={18} />
                         </button>
                     </div>

@@ -29,6 +29,16 @@ body {
 
 /* Design Tokens */
 :root {
+  --storely-ink: #242328;
+  --storely-muted: #716d77;
+  --storely-violet: #7650ce;
+  --storely-violet-dark: #5e3ba9;
+  --storely-paper: #fbfaf7;
+  --storely-border: #eae7e1;
+  --storely-lilac: #f1ecfa;
+  --storely-sand: #f1f0ec;
+  --storely-sage: #edf2eb;
+
   /* Colors */
   --color-primary: #2563EB;
   --color-primary-dark: #1D4ED8;

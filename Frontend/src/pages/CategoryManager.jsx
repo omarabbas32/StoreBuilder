@@ -208,7 +208,7 @@ const CategoryManager = () => {
                     <Card className="edit-modal" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
                             <h2>Edit Category</h2>
-                            <button className="modal-close" onClick={closeEditModal}>✕</button>
+                            <button className="modal-close" type="button" aria-label="Close category editor" onClick={closeEditModal}>✕</button>
                         </div>
                         <form onSubmit={handleEditSubmit} className="modal-form">
                             <div className="form-grid">

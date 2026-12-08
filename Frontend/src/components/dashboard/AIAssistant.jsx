@@ -67,13 +67,16 @@ const AIAssistant = () => {
 
     // Drag Handlers
     const handleDragStart = (e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || window.matchMedia('(max-width: 767px)').matches) return;
+        const bounds = e.currentTarget.closest('.ai-assistant-window, .ai-assistant-trigger').getBoundingClientRect();
         setIsDragging(true);
         dragRef.current = {
             startX: e.clientX,
             startY: e.clientY,
-            initialX: position.x,
-            initialY: position.y
+            initialX: bounds.left,
+            initialY: bounds.top,
+            width: bounds.width,
+            height: bounds.height
         };
         e.preventDefault();
     };
@@ -85,8 +88,8 @@ const AIAssistant = () => {
             const deltaY = e.clientY - dragRef.current.startY;
             const newX = dragRef.current.initialX + deltaX;
             const newY = dragRef.current.initialY + deltaY;
-            const boundedX = Math.max(0, Math.min(newX, window.innerWidth - 60));
-            const boundedY = Math.max(0, Math.min(newY, window.innerHeight - 60));
+            const boundedX = Math.max(0, Math.min(newX, window.innerWidth - dragRef.current.width));
+            const boundedY = Math.max(0, Math.min(newY, window.innerHeight - dragRef.current.height));
             setPosition({ x: boundedX, y: boundedY });
         };
 
@@ -303,12 +306,8 @@ const AIAssistant = () => {
                 onClick={() => !isDragging && toggleOpen()}
                 onMouseDown={handleDragStart}
                 style={{
-                    position: 'fixed',
-                    left: `${position.x}px`,
-                    top: `${position.y}px`,
-                    transform: 'none',
-                    bottom: 'auto',
-                    right: 'auto'
+                    '--ai-x': `${position.x}px`,
+                    '--ai-y': `${position.y}px`
                 }}
             >
                 <Bot size={24} />
@@ -321,11 +320,8 @@ const AIAssistant = () => {
         <div
             className={`ai-assistant-window ${isMinimized ? 'minimized' : ''} ${isSuccess ? 'success-animation' : ''} ${isDragging ? 'dragging' : ''}`}
             style={{
-                left: `${position.x}px`,
-                top: `${position.y}px`,
-                position: 'fixed',
-                bottom: 'auto',
-                right: 'auto'
+                '--ai-x': `${position.x}px`,
+                '--ai-y': `${position.y}px`
             }}
         >
             <div
@@ -339,16 +335,15 @@ const AIAssistant = () => {
                     <h3>Storely AI</h3>
                     {!isMinimized && (
                         <select
+                            aria-label="AI provider"
                             value={aiProvider}
                             onChange={(e) => setAiProvider(e.target.value)}
                             onMouseDown={(e) => e.stopPropagation()}
                             onClick={(e) => e.stopPropagation()}
                             style={{
-                                marginLeft: '10px',
                                 padding: '4px 8px',
                                 borderRadius: '4px',
                                 border: '1px solid #ddd',
-                                fontSize: '12px',
                                 cursor: 'pointer',
                                 background: '#f8f9fa'
                             }}
@@ -366,10 +361,10 @@ const AIAssistant = () => {
                             <Trash2 size={16} />
                         </button>
                     )}
-                    <button onClick={(e) => { e.stopPropagation(); setIsMinimized(!isMinimized); }} onMouseDown={(e) => e.stopPropagation()}>
+                    <button type="button" aria-label={isMinimized ? "Expand AI assistant" : "Minimize AI assistant"} onClick={(e) => { e.stopPropagation(); setIsMinimized(!isMinimized); }} onMouseDown={(e) => e.stopPropagation()}>
                         {isMinimized ? <Maximize2 size={16} /> : <Minimize2 size={16} />}
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); handleClose(); }} onMouseDown={(e) => e.stopPropagation()}>
+                    <button type="button" aria-label="Close AI assistant" onClick={(e) => { e.stopPropagation(); handleClose(); }} onMouseDown={(e) => e.stopPropagation()}>
                         <X size={16} />
                     </button>
                 </div>

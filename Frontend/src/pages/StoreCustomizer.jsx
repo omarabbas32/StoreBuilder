@@ -109,7 +109,7 @@ const StickyToolbar = ({ storeName, hasUnsavedChanges, saving, handleSave, handl
                     <ArrowLeft size={20} />
                 </button>
                 <div className="title-group">
-                    <h2>{storeName} <span className="studio-badge">Studio Focus</span></h2>
+                    <h2>{storeName}</h2>
                     <div className={`save-status ${hasUnsavedChanges ? 'unsaved' : 'saved'}`}>
                         {hasUnsavedChanges ? '● Changes Unsaved' : '✓ All Saved'}
                     </div>
@@ -147,8 +147,8 @@ const StickyToolbar = ({ storeName, hasUnsavedChanges, saving, handleSave, handl
                         </>
                     ) : (
                         <>
-                            <Save size={18} />
-
+                            <Save size={18} aria-hidden="true" />
+                            Save
                         </>
                     )}
                 </Button>
@@ -309,6 +309,7 @@ const StoreCustomizer = () => {
     const [saving, setSaving] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+    const [mobilePanel, setMobilePanel] = useState('settings');
     const [previewMode, setPreviewMode] = useState('split'); // 'split' or 'full' (editor only)
     const [previewDevice, setPreviewDevice] = useState('desktop'); // 'mobile', 'tablet', 'desktop'
     const [previewScale, setPreviewScale] = useState(1); // Added scaling support
@@ -1279,7 +1280,7 @@ const StoreCustomizer = () => {
     const storePath = `/s/${store.subdomain || store._id}`;
 
     return (
-        <div className="store-customizer-modern">
+        <div className="store-customizer-modern storely-ui" data-mobile-panel={mobilePanel}>
             <StickyToolbar
                 storeName={store.name}
                 hasUnsavedChanges={hasUnsavedChanges}
@@ -1299,6 +1300,11 @@ const StoreCustomizer = () => {
                     }
                 }}
             />
+
+            <div className="designer-mobile-switch" role="group" aria-label="Customizer view">
+                <button type="button" aria-pressed={mobilePanel === 'settings'} onClick={() => setMobilePanel('settings')}>Settings</button>
+                <button type="button" aria-pressed={mobilePanel === 'preview'} onClick={() => setMobilePanel('preview')}>Preview</button>
+            </div>
 
             <div className="designer-main-container">
                 <div className={`designer-sidebar ${previewMode === 'split' ? 'split' : ''}`} role="region" aria-label="Customization Options">

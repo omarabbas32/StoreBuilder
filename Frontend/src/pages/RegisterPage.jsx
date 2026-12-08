@@ -1,3 +1,4 @@
+import StorelyBrand from '../components/common/StorelyBrand';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -58,9 +59,10 @@ const RegisterPage = () => {
 
     if (success) {
         return (
-            <div className="auth-container">
+            <div className="auth-container merchant-auth storely-ui">
                 <Card className="auth-card">
                     <div className="auth-header">
+                        <Link className="merchant-auth-brand" to="/" aria-label="Storely home"><StorelyBrand /></Link>
                         <h1>Check Your Email</h1>
                         <p className="text-muted">
                             We've sent a verification link to your email address.
@@ -76,9 +78,10 @@ const RegisterPage = () => {
     }
 
     return (
-        <div className="auth-container">
+        <div className="auth-container merchant-auth storely-ui">
             <Card className="auth-card">
                 <div className="auth-header">
+                    <Link className="merchant-auth-brand" to="/" aria-label="Storely home"><StorelyBrand /></Link>
                     <h1>Create Account</h1>
                     <p className="text-muted">Start your journey with Storely</p>
                 </div>

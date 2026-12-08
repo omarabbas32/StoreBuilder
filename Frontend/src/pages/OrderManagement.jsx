@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { ShoppingBag, Eye, CheckCircle, Clock, Copy, Check, Truck, Package, XCircle } from 'lucide-react';
 import Card from '../components/ui/Card';
@@ -16,6 +16,9 @@ const OrderManagement = () => {
     const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1 });
     const [filters, setFilters] = useState({ status: 'all', startDate: '', endDate: '' });
     const [selectedOrder, setSelectedOrder] = useState(null);
+    const detailHeading = useRef(null);
+    const orderViewButton = useRef(null);
+    const selectedOrderId = selectedOrder?.id;
     const [copiedId, setCopiedId] = useState(null);
     const [updatingStatus, setUpdatingStatus] = useState(false);
 
@@ -51,6 +54,10 @@ const OrderManagement = () => {
             loadOrders(pagination.currentPage);
         }
     }, [store?.id, pagination.currentPage, filters]);
+
+    useEffect(() => {
+        if (selectedOrderId) detailHeading.current?.focus();
+    }, [selectedOrderId]);
 
     const loadOrders = async (page = 1) => {
         setLoading(true);
@@ -161,52 +168,58 @@ const OrderManagement = () => {
                     <div className="orders-grid">
                         <div className="orders-list">
                             <Card>
-                                <table className="orders-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Order ID</th>
-                                            <th>Customer</th>
-                                            <th>Date</th>
-                                            <th>Total</th>
-                                            <th>Status</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {orders.map((order) => (
-                                            <tr key={order.id} className={selectedOrder?.id === order.id ? 'selected' : ''}>
-                                                <td className="order-id-cell">
-                                                    <span className="order-id">#{order.id.substring(0, 8)}</span>
-                                                    <button
-                                                        className="copy-id-btn"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleCopyId(order.id);
-                                                        }}
-                                                        title="Copy Full ID"
-                                                    >
-                                                        {copiedId === order.id ? <Check size={14} className="text-success" /> : <Copy size={14} />}
-                                                    </button>
-                                                </td>
-                                                <td>{order.customerName}</td>
-                                                <td>{new Date(order.createdAt).toLocaleDateString()}</td>
-                                                <td>${parseFloat(order.totalAmount).toFixed(2)}</td>
-                                                <td>
-                                                    <span className={`status-badge ${order.status}`}>
-                                                        {getStatusIcon(order.status)}
-                                                        {order.status}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <Button variant="secondary" size="sm" onClick={() => setSelectedOrder(order)}>
-                                                        <Eye size={16} />
-                                                        View
-                                                    </Button>
-                                                </td>
+                                <div className="orders-table-scroll" role="region" aria-label="Orders table" tabIndex={0}>
+                                    <table className="orders-table" role="table">
+                                        <thead role="rowgroup">
+                                            <tr role="row">
+                                                <th scope="col" role="columnheader">Order ID</th>
+                                                <th scope="col" role="columnheader">Customer</th>
+                                                <th scope="col" role="columnheader">Date</th>
+                                                <th scope="col" role="columnheader">Total</th>
+                                                <th scope="col" role="columnheader">Status</th>
+                                                <th scope="col" role="columnheader">Actions</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody role="rowgroup">
+                                            {orders.map((order) => (
+                                                <tr role="row" key={order.id} className={selectedOrder?.id === order.id ? 'selected' : ''}>
+                                                    <td role="cell" className="order-id-cell" data-label="Order ID">
+                                                        <span className="order-id">#{order.id.substring(0, 8)}</span>
+                                                        <button
+                                                            className="copy-id-btn"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleCopyId(order.id);
+                                                            }}
+                                                            title="Copy Full ID"
+                                                        >
+                                                            {copiedId === order.id ? <Check size={14} className="text-success" /> : <Copy size={14} />}
+                                                        </button>
+                                                    </td>
+                                                    <td role="cell" data-label="Customer">{order.customerName}</td>
+                                                    <td role="cell" data-label="Date">{new Date(order.createdAt).toLocaleDateString()}</td>
+                                                    <td role="cell" data-label="Total">${parseFloat(order.totalAmount).toFixed(2)}</td>
+                                                    <td role="cell" data-label="Status">
+                                                        <span className={`status-badge ${order.status}`}>
+                                                            {getStatusIcon(order.status)}
+                                                            {order.status}
+                                                        </span>
+                                                    </td>
+                                                    <td role="cell" data-label="Actions">
+                                                        <Button variant="secondary" size="sm" onClick={(event) => {
+                                                            orderViewButton.current = event.currentTarget;
+                                                            setSelectedOrder(order);
+                                                            if (selectedOrderId === order.id) detailHeading.current?.focus();
+                                                        }}>
+                                                            <Eye size={16} />
+                                                            View
+                                                        </Button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </Card>
                         </div>
 
@@ -214,8 +227,11 @@ const OrderManagement = () => {
                             <div className="order-details-panel">
                                 <Card>
                                     <div className="details-header">
-                                        <h3>Order Details</h3>
-                                        <button className="close-details" onClick={() => setSelectedOrder(null)}>&times;</button>
+                                        <h3 ref={detailHeading} tabIndex={-1}>Order Details</h3>
+                                        <button className="close-details" type="button" aria-label="Close order details" onClick={() => {
+                                            setSelectedOrder(null);
+                                            orderViewButton.current?.focus();
+                                        }}>&times;</button>
                                     </div>
 
                                     <div className="details-section">

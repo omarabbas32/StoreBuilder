@@ -4,18 +4,17 @@
     box-sizing: border-box;
 }
 
-:root {
-    --designer-bg: #fdfdfd;
-    --designer-primary: #0f172a;
-    --designer-accent: #6366f1;
-    /* Modern Indigo */
-    --designer-secondary: #334155;
-    --designer-text: #0f172a;
-    --designer-text-muted: #64748b;
+.store-customizer-modern {
+    --designer-bg: var(--storely-paper);
+    --designer-primary: var(--storely-ink);
+    --designer-accent: var(--storely-violet);
+    --designer-secondary: var(--storely-ink);
+    --designer-text: var(--storely-ink);
+    --designer-text-muted: var(--storely-muted);
     --designer-card-bg: #ffffff;
-    --designer-border: #e2e8f0;
-    --designer-border-soft: #f1f5f9;
-    --designer-accent-soft: rgba(99, 102, 241, 0.1);
+    --designer-border: var(--storely-border);
+    --designer-border-soft: var(--storely-sand);
+    --designer-accent-soft: var(--storely-lilac);
 
     --designer-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --designer-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -29,8 +28,8 @@
 
 .store-customizer-modern {
     background: var(--designer-bg);
-    height: 100vh;
-    width: 100vw;
+    height: 100dvh;
+    width: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1981,7 +1980,6 @@ select.modern-input {
         padding: 0.5rem 0.75rem;
     }
 
-    .save-btn-modern span,
     .btn-glass span,
     .back-btn span,
     .preview-link span {
@@ -2329,4 +2327,146 @@ select.modern-input {
 .color-icon {
     color: white;
     pointer-events: none;
+}
+.designer-mobile-switch {
+    display: none;
+}
+
+.store-customizer-modern .sticky-editor-bar {
+    background: var(--storely-paper);
+}
+
+.store-customizer-modern .editor-title,
+.store-customizer-modern .title-group {
+    min-width: 0;
+}
+
+.store-customizer-modern .title-group h2 {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px) {
+    .store-customizer-modern {
+        min-height: 100dvh;
+        height: auto;
+        overflow: visible;
+    }
+
+    .store-customizer-modern .sticky-editor-bar {
+        height: auto;
+        min-height: 64px;
+        padding: 10px 12px;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+    }
+
+    .store-customizer-modern .editor-title {
+        flex: 1 1 160px;
+        gap: 9px;
+    }
+
+    .store-customizer-modern .editor-actions {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .store-customizer-modern .editor-actions .toolbar-divider-v {
+        display: none;
+    }
+
+    .store-customizer-modern .editor-actions :is(button, .btn),
+    .store-customizer-modern .back-to-dashboard,
+    .store-customizer-modern .preview-toolbar button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .store-customizer-modern .designer-mobile-switch {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+        margin: 12px;
+        padding: 4px;
+        border: 1px solid var(--storely-border);
+        border-radius: 12px;
+        background: var(--storely-sand);
+    }
+
+    .designer-mobile-switch button {
+        min-height: 44px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--storely-ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .designer-mobile-switch button[aria-pressed="true"] {
+        background: var(--color-bg);
+        color: var(--storely-violet-dark);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .store-customizer-modern .designer-main-container {
+        overflow: visible;
+    }
+
+    .store-customizer-modern .designer-sidebar.split {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: auto;
+        max-height: none;
+        padding: 0;
+        overflow: visible;
+        scrollbar-gutter: auto;
+    }
+
+    .store-customizer-modern .designer-layout {
+        padding: clamp(12px, 4vw, 28px);
+        padding-bottom: 84px;
+    }
+
+    .store-customizer-modern .designer-preview-pane {
+        flex: none;
+        width: 100%;
+        min-height: 440px;
+        height: 65dvh;
+        padding: 8px;
+    }
+
+    .store-customizer-modern .preview-toolbar {
+        justify-content: center;
+        gap: 4px;
+        margin-bottom: 8px;
+        padding: 4px;
+        border-radius: 12px;
+    }
+
+    .store-customizer-modern .preview-toolbar .toolbar-divider-v {
+        display: none;
+    }
+
+    .store-customizer-modern .preview-iframe-wrapper {
+        width: 100%;
+        padding: 0;
+    }
+
+    .store-customizer-modern[data-mobile-panel="settings"] .designer-preview-pane,
+    .store-customizer-modern[data-mobile-panel="preview"] .designer-sidebar {
+        display: none;
+    }
+}
+
+@media (max-width: 1024px) {
+    html:has(.store-customizer-modern),
+    body:has(.store-customizer-modern) {
+        overflow-x: clip;
+    }
+
+    .store-customizer-modern .designer-layout :focus-visible {
+        scroll-margin-block: 128px 20px;
+    }
 }

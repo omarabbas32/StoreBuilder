@@ -383,21 +383,16 @@
 }
 
 .quick-chips {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    padding: 0 24px 12px 24px;
+    padding: 0 24px 12px;
     background: rgba(255, 255, 255, 0.8);
     backdrop-filter: blur(10px);
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.quick-chips::-webkit-scrollbar {
-    display: none;
 }
 
 .chip {
-    white-space: nowrap;
+    white-space: normal;
     padding: 6px 14px;
     background: white;
     border: 1px solid rgba(99, 102, 241, 0.2);
@@ -510,4 +505,102 @@
     text-transform: uppercase;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
     pointer-events: none;
+}
+.storely-ui :is(.ai-assistant-trigger, .ai-assistant-window) {
+    --ai-primary: var(--storely-violet);
+    --ai-secondary: var(--storely-violet-dark);
+    --ai-accent-gradient: var(--storely-violet);
+    position: fixed;
+    background: var(--storely-paper);
+}
+
+.storely-ui .ai-assistant-trigger {
+    top: clamp(0px, var(--ai-y), calc(100dvh - 64px));
+    left: clamp(0px, var(--ai-x), calc(100vw - 185px));
+    min-height: 44px;
+    background: var(--storely-ink);
+}
+
+.storely-ui .ai-assistant-trigger svg {
+    color: #c4a8ee;
+}
+
+.storely-ui .ai-assistant-window {
+    --ai-window-width: min(420px, calc(100vw - 32px));
+    --ai-window-height: min(700px, calc(100dvh - 32px));
+    top: clamp(0px, var(--ai-y), calc(100dvh - var(--ai-window-height)));
+    left: clamp(0px, var(--ai-x), calc(100vw - var(--ai-window-width)));
+    width: var(--ai-window-width);
+    height: var(--ai-window-height);
+    max-height: none;
+}
+
+.storely-ui .ai-assistant-window.minimized {
+    --ai-window-width: min(300px, calc(100vw - 32px));
+    --ai-window-height: 70px;
+}
+
+.storely-ui .ai-assistant-header {
+    background: #29242f;
+}
+
+.storely-ui .ai-assistant-header .header-actions {
+    width: auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+}
+
+@media (max-width: 767px) {
+    .storely-ui :is(.ai-assistant-window, .ai-assistant-trigger) {
+        inset: auto 12px max(12px, env(safe-area-inset-bottom)) auto;
+    }
+
+    .storely-ui .ai-assistant-window {
+        --ai-window-width: min(420px, calc(100vw - 24px));
+        border-radius: 16px;
+    }
+
+    .storely-ui .ai-assistant-header {
+        padding: 10px;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .storely-ui .ai-assistant-header .header-info {
+        flex-wrap: wrap;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .storely-ui .ai-assistant-header .header-actions {
+        gap: 2px;
+    }
+
+    .storely-ui .ai-assistant-header .header-actions button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .storely-ui .ai-assistant-messages {
+        padding: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .storely-ui .ai-assistant-trigger,
+    .storely-ui .ai-assistant-trigger:not(.dragging),
+    .storely-ui .ai-assistant-window {
+        animation: none;
+        transition: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .storely-ui .quick-chips {
+        padding-inline: 12px;
+    }
+
+    .storely-ui .quick-chips .chip {
+        min-height: 44px;
+    }
 }

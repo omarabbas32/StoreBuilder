@@ -21,8 +21,8 @@ const Breadcrumbs = () => {
         <nav className="breadcrumbs" aria-label="Breadcrumb">
             <ol>
                 <li>
-                    <Link to="/dashboard" className="breadcrumb-item">
-                        <Home size={14} />
+                    <Link to="/dashboard" className="breadcrumb-item" aria-label="Dashboard">
+                        <Home size={14} aria-hidden="true" />
                     </Link>
                 </li>
                 {pathnames.map((value, index) => {
@@ -37,7 +37,7 @@ const Breadcrumbs = () => {
                         <li key={to}>
                             <ChevronRight size={14} className="breadcrumb-separator" />
                             {last ? (
-                                <span className="breadcrumb-item active">{label}</span>
+                                <span className="breadcrumb-item active" aria-current="page">{label}</span>
                             ) : (
                                 <Link to={to} className="breadcrumb-item">
                                     {label}

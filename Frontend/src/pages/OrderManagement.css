@@ -158,6 +158,10 @@
     padding-bottom: 1rem;
 }
 
+.order-management .details-header h3 {
+    scroll-margin-top: calc(var(--topbar-height) + 12px);
+}
+
 .close-details {
     background: none;
     border: none;
@@ -258,4 +262,109 @@
     padding: 0.6rem 0.2rem !important;
     white-space: nowrap;
     width: 100%;
+}
+.order-management .orders-grid,
+.order-management .orders-grid:has(.order-details-panel) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.order-management .orders-table-scroll {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+}
+
+.order-management .orders-table {
+    min-width: 580px;
+}
+
+.order-management .orders-list,
+.order-management .order-details-panel,
+.order-management .filter-item {
+    min-width: 0;
+}
+
+.order-management .orders-table :is(td, th) {
+    padding: 10px;
+}
+
+.order-management .close-details {
+    width: 44px;
+    height: 44px;
+}
+
+@media (min-width: 1250px) {
+    .order-management .orders-grid:has(.order-details-panel) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .order-management .empty-orders {
+        padding: 24px 16px;
+    }
+
+    .order-management .filters-card {
+        padding: 16px !important;
+    }
+
+    .order-management .filters-grid {
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    }
+
+    .order-management .status-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .order-management :is(.status-grid button, .orders-table button) {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 767px) {
+    .order-management .orders-table {
+        display: block;
+        min-width: 0;
+    }
+
+    .order-management .orders-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .order-management .orders-table tbody {
+        display: grid;
+        gap: 12px;
+    }
+
+    .order-management .orders-table tbody tr {
+        display: grid;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+    }
+
+    .order-management .orders-table td {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        text-align: right;
+    }
+
+    .order-management .orders-table td::before {
+        content: attr(data-label) / "";
+        margin-inline-end: auto;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--color-text-muted);
+        text-align: left;
+    }
+
+    .order-management .orders-table td:last-child {
+        border-bottom: 0;
+    }
 }

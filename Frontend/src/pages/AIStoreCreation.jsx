@@ -1,3 +1,4 @@
+import StorelyBrand from '../components/common/StorelyBrand';
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Upload, Info, CheckCircle, ArrowRight, ArrowLeft, Loader2, Store } from 'lucide-react';
@@ -113,7 +114,8 @@ const AIStoreCreation = () => {
     };
 
     return (
-        <div className="ai-store-wizard">
+        <main className="ai-store-wizard storely-ui">
+            <div className="store-creation-brand"><StorelyBrand /></div>
             <div className="wizard-card">
                 {/* Progress Steps */}
                 <div className="wizard-progress">
@@ -177,18 +179,19 @@ const AIStoreCreation = () => {
                     {step === 2 && (
                         <div className="form-grid">
                             <div className="form-group full-width">
-                                <label>Store Name <span style={{ color: '#ef4444' }}>*</span></label>
+                                <label htmlFor="store-creation-name">Store Name <span style={{ color: '#ef4444' }}>*</span></label>
                                 <input
+                                    id="store-creation-name"
                                     name="name"
                                     value={formData.name}
                                     onChange={handleInputChange}
                                     placeholder="e.g. Minimalist Home"
-                                    autoFocus
                                 />
                             </div>
                             <div className="form-group full-width">
-                                <label>Tagline</label>
+                                <label htmlFor="store-creation-tagline">Tagline</label>
                                 <input
+                                    id="store-creation-tagline"
                                     name="tagline"
                                     value={formData.tagline}
                                     onChange={handleInputChange}
@@ -196,8 +199,9 @@ const AIStoreCreation = () => {
                                 />
                             </div>
                             <div className="form-group full-width">
-                                <label>Description</label>
+                                <label htmlFor="store-creation-description">Description</label>
                                 <textarea
+                                    id="store-creation-description"
                                     name="description"
                                     rows={3}
                                     value={formData.description}
@@ -206,8 +210,9 @@ const AIStoreCreation = () => {
                                 />
                             </div>
                             <div className="form-group">
-                                <label>Contact Email</label>
+                                <label htmlFor="store-creation-email">Contact Email</label>
                                 <input
+                                    id="store-creation-email"
                                     name="email"
                                     type="email"
                                     value={formData.email}
@@ -216,8 +221,9 @@ const AIStoreCreation = () => {
                                 />
                             </div>
                             <div className="form-group">
-                                <label>Instagram URL</label>
+                                <label htmlFor="store-creation-instagram">Instagram URL</label>
                                 <input
+                                    id="store-creation-instagram"
                                     name="instagram"
                                     value={formData.instagram}
                                     onChange={handleInputChange}
@@ -225,8 +231,9 @@ const AIStoreCreation = () => {
                                 />
                             </div>
                             <div className="form-group">
-                                <label>Facebook URL</label>
+                                <label htmlFor="store-creation-facebook">Facebook URL</label>
                                 <input
+                                    id="store-creation-facebook"
                                     name="facebook"
                                     value={formData.facebook}
                                     onChange={handleInputChange}
@@ -234,8 +241,9 @@ const AIStoreCreation = () => {
                                 />
                             </div>
                             <div className="form-group">
-                                <label>TikTok URL</label>
+                                <label htmlFor="store-creation-tiktok">TikTok URL</label>
                                 <input
+                                    id="store-creation-tiktok"
                                     name="tiktok"
                                     value={formData.tiktok}
                                     onChange={handleInputChange}
@@ -323,7 +331,7 @@ const AIStoreCreation = () => {
                     )}
                 </div>
             </div>
-        </div>
+        </main>
     );
 };
 
