@@ -138,10 +138,9 @@ const ProductManager = () => {
 
     const submissionData = {
       ...formData,
-      categoryId: formData.categoryId || undefined,
+      categoryId: formData.categoryId || null,
       price: parseFloat(formData.price) || 0,
       stock: parseInt(formData.stock, 10) || 0,
-      storeId: store?.id,
     };
 
     const result = await productService.updateProduct(editingProduct.id, submissionData);
@@ -558,7 +557,7 @@ const ProductManager = () => {
                     fontSize: '1rem'
                   }}
                 >
-                  <option value="">Select a category</option>
+                  <option value="">No category</option>
                   {categories.map(cat => (
                     <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
