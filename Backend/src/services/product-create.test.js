@@ -21,6 +21,7 @@ test('product creation skips category lookup when omitted and validates any supp
         storeModel: { findById: async () => ({ owner_id: 'owner' }) },
         categoryModel: { findById: categoryLookup }
     });
+    await assert.rejects(service.createProduct({ name: 'Sample product', price: 35 }, 'owner'), { statusCode: 400 });
     const createProduct = (fields = {}) => {
         const validated = createProductSchema.parse({ storeId, name: 'Sample product', price: 35, ...fields });
         return service.createProduct(CreateProductRequestDTO.fromRequest(validated), 'owner');

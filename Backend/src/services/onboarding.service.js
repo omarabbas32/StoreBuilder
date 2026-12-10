@@ -20,9 +20,13 @@ class OnboardingService {
     /**
      * AI Assistant Chat for Dashboard
      */
-    async assistantChat(messages, userId, provider) {
+    async assistantChat(messages, userId, provider, activeStoreId) {
         // Fetch context: User's stores
         const stores = await this.storeService.getStoresByOwner(userId);
+        const ownedStoreIds = new Set(stores.map(store => store.id));
+        if (activeStoreId != null && !ownedStoreIds.has(activeStoreId)) {
+            throw new AppError('The selected store is unavailable. Choose a store you own and try again.', 404);
+        }
 
         // Enrich context with Products, Categories, AND Components for EACH store
         const enrichedStores = await Promise.all(stores.map(async (store) => {
@@ -62,10 +66,31 @@ class OnboardingService {
 
         const context = {
             user: { id: userId },
-            stores: enrichedStores
+            stores: enrichedStores,
+            activeStoreId
         };
 
-        return await this.aiService.assistantChat(messages, context, provider);
+        const result = await this.aiService.assistantChat(messages, context, provider);
+        if (!result.success || !result.data) return result;
+
+        const { actions, action } = result.data;
+        const proposedActions = Array.isArray(actions) ? actions : action ? [action] : [];
+        for (const proposed of proposedActions) {
+            if (proposed?.type !== 'CREATE_PRODUCT') continue;
+
+            const { storeId, store_id, ...product } = proposed.data || {};
+            const requestedStoreIds = [storeId, store_id].filter(Boolean);
+            const targetStoreId = activeStoreId || requestedStoreIds[0] ||
+                (stores.length === 1 ? stores[0].id : undefined);
+            if (!targetStoreId) {
+                return { success: false, error: 'Select a store before creating a product.' };
+            }
+            if (!ownedStoreIds.has(targetStoreId) || requestedStoreIds.some(id => id !== targetStoreId)) {
+                return { success: false, error: 'The proposed product targets a different or unavailable store. Select the intended store and send the request again.' };
+            }
+            proposed.data = { ...product, storeId: targetStoreId };
+        }
+        return result;
     }
 
     /**

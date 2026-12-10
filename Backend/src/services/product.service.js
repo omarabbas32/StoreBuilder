@@ -31,6 +31,8 @@ class ProductService {
     async createProduct(dto, ownerId) {
         const { storeId, categoryId, price, stock } = dto;
 
+        if (!storeId) throw new AppError('Select a store before creating a product', 400);
+
         // Business Rule 1: Store must exist and belong to owner
         const store = await this.storeModel.findById(storeId);
         if (!store) {

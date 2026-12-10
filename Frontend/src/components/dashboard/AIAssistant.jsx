@@ -7,7 +7,7 @@ import './AIAssistant.css';
 
 const STORAGE_KEY = 'storely_ai_chat_history';
 
-const AIAssistant = () => {
+const AIAssistant = ({ storeId }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [isMinimized, setIsMinimized] = useState(false);
     const [messages, setMessages] = useState(() => {
@@ -160,6 +160,9 @@ const AIAssistant = () => {
             }
 
             const { method, url, data } = action;
+            if (action.type === 'CREATE_PRODUCT' && storeId && data?.storeId !== storeId) {
+                throw new Error('This product was proposed for a different store. Send the request again from the intended store.');
+            }
 
             if (data && JSON.stringify(data).toLowerCase().includes("url here") ||
                 data && JSON.stringify(data).toLowerCase().includes("example.com")) {
@@ -230,7 +233,7 @@ const AIAssistant = () => {
 
         try {
             const history = messages.concat(userMessage);
-            const response = await onboardingService.assistantChat(history, aiProvider || undefined);
+            const response = await onboardingService.assistantChat(history, aiProvider || undefined, storeId);
 
             if (response.success && response.data) {
                 const innerResult = response.data;
@@ -256,7 +259,7 @@ const AIAssistant = () => {
                 }
                 setMessages(prev => [...prev, aiMessage]);
             } else {
-                throw new Error("Invalid response from server");
+                throw new Error(response.error || "Invalid response from server");
             }
         } catch (error) {
             const errorMsg = error.response?.data?.message || error.message || "Connection failed";
