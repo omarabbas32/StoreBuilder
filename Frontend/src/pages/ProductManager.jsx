@@ -327,9 +327,10 @@ const ProductManager = () => {
               style={{ marginBottom: "var(--space-4)" }}
             >
               <MultiImageUpload
+                storeId={store.id}
                 label="Product Images"
                 value={formData.images}
-                onChange={(urls) => setFormData({ ...formData, images: urls })}
+                onChange={(urls) => setFormData(previous => ({ ...previous, images: urls }))}
                 maxImages={5}
               />
             </div>
@@ -565,9 +566,10 @@ const ProductManager = () => {
               </div>
               <div className="form-group" style={{ marginBottom: "var(--space-4)" }}>
                 <MultiImageUpload
+                  storeId={store.id}
                   label="Product Images"
                   value={formData.images}
-                  onChange={(urls) => setFormData({ ...formData, images: urls })}
+                  onChange={(urls) => setFormData(previous => ({ ...previous, images: urls }))}
                   maxImages={5}
                 />
               </div>

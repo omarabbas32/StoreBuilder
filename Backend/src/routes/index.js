@@ -45,6 +45,10 @@ storeRouter.put('/:id', auth, validate(updateStoreSchema), (req, res, next) => c
 storeRouter.put('/:id/components/:componentId', auth, (req, res, next) => container.storeController.updateComponentContent(req, res, next));
 storeRouter.delete('/:id', auth, (req, res, next) => container.storeController.delete(req, res, next));
 storeRouter.post('/:id/onboarding', auth, (req, res, next) => container.onboardingController.completeStoreOnboarding(req, res, next));
+const { authorizeUploadStore, uploadImage, listByStore, delete: deleteUpload, uploadMultiple } = container.mediaController;
+storeRouter.post('/:storeId/uploads', auth, authorizeUploadStore, upload.single('file'), uploadImage);
+storeRouter.get('/:storeId/uploads', auth, authorizeUploadStore, listByStore);
+storeRouter.delete('/:storeId/uploads/:id', auth, authorizeUploadStore, deleteUpload);
 router.use('/stores', storeRouter);
 
 // Products
@@ -127,12 +131,7 @@ router.use('/onboarding', onboardingRouter);
 router.get('/media/search', (req, res, next) => container.mediaController.searchImages(req, res, next));
 router.get('/media/generate', (req, res, next) => container.mediaController.generateImage(req, res, next));
 router.post('/media/upload', auth, upload.single('image'), (req, res, next) => container.mediaController.uploadImage(req, res, next));
-router.post('/media/upload-multiple', auth, uploadMultipleImages, (req, res, next) => container.mediaController.uploadMultiple(req, res, next));
-
-// Legacy/Specific Support
-router.post('/stores/:storeId/uploads', auth, upload.single('file'), (req, res, next) => container.mediaController.uploadImage(req, res, next));
-router.get('/stores/:storeId/uploads', auth, (req, res, next) => container.mediaController.listByStore(req, res, next));
-router.delete('/stores/:storeId/uploads/:id', auth, (req, res, next) => container.mediaController.delete(req, res, next));
+router.post('/media/upload-multiple', auth, authorizeUploadStore, uploadMultipleImages, uploadMultiple);
 
 // Cart
 const cartRouter = express.Router();

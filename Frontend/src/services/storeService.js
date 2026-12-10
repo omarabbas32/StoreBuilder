@@ -81,8 +81,9 @@ const storeService = {
       timeout: 30000,
     });
   },
-  async uploadMultipleImages(formData) {
+  async uploadMultipleImages(formData, storeId) {
     return apiClient.post("/media/upload-multiple", formData, {
+      params: { storeId },
       headers: { "Content-Type": "multipart/form-data" },
       timeout: 30000,
     });

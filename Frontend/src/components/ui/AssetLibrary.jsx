@@ -7,7 +7,7 @@ import './AssetLibrary.css';
 
 const buildAssetUrl = (path) => {
     if (!path) return '';
-    return new URL(path, ASSET_BASE_URL).toString();
+    return new URL(path, new URL(ASSET_BASE_URL || '/', window.location.origin)).toString();
 };
 
 const AssetLibrary = ({ storeId, onSelectImage }) => {

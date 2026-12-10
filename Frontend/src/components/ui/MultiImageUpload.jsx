@@ -3,7 +3,7 @@ import { Upload, X, Loader2 } from "lucide-react";
 import storeService from "../../services/storeService";
 import "./MultiImageUpload.css";
 
-const MultiImageUpload = ({ value = [], onChange, label, maxImages = 5 }) => {
+const MultiImageUpload = ({ value = [], onChange, label, maxImages = 5, storeId }) => {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -33,7 +33,7 @@ const MultiImageUpload = ({ value = [], onChange, label, maxImages = 5 }) => {
     files.forEach((file) => formData.append("images", file));
 
     try {
-      const result = await storeService.uploadMultipleImages(formData);
+      const result = await storeService.uploadMultipleImages(formData, storeId);
 
       if (result.success && Array.isArray(result.data?.images)) {
         const newUrls = result.data.images.map((img) => img.url);
@@ -67,6 +67,7 @@ const MultiImageUpload = ({ value = [], onChange, label, maxImages = 5 }) => {
               className="remove-image-btn"
               onClick={() => handleRemove(index)}
               type="button"
+              disabled={uploading}
             >
               <X size={14} />
             </button>

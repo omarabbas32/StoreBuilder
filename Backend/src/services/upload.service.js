@@ -73,13 +73,17 @@ class UploadService {
         if (failed) {
             for (const result of results) {
                 if (result.status === 'fulfilled') {
-                    cloudinary.uploader.destroy(result.value.publicId, { timeout: uploadTimeout })
-                        .catch(() => console.error('[UploadService] Failed to clean up a partial batch'));
+                    this.discardUploadedFile(result.value.publicId);
                 }
             }
             throw failed.reason;
         }
         return results.map(result => result.value);
+    }
+
+    discardUploadedFile(publicId) {
+        cloudinary.uploader.destroy(publicId, { timeout: uploadTimeout })
+            .catch(() => console.error('[UploadService] Failed to clean up a newly uploaded file'));
     }
 
     /**
