@@ -1,5 +1,5 @@
-import { Search, ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Search } from 'lucide-react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useStorePath } from '../../hooks/useStorePath';
 import EditableText from './EditableText';
 import './StorefrontSidebar.css';
@@ -8,6 +8,11 @@ const StorefrontSidebar = ({ config, brandColor, categories = [], onSearch, sear
     const title = config?.title || 'Categories';
     const showCategories = config?.showCategories !== false;
     const storePath = useStorePath();
+    const { categoryId } = useParams();
+    const { pathname } = useLocation();
+    const visibleCategories = categories.filter(category =>
+        !(category.name?.trim().toLowerCase() === 'all products' && category.slug === 'all-products')
+    );
 
     return (
         <aside className="storefront-sidebar">
@@ -34,16 +39,19 @@ const StorefrontSidebar = ({ config, brandColor, categories = [], onSearch, sear
                         placeholder="Categories Title"
                     />
                     <ul className="category-list">
-                        <li className={`category-item ${!window.location.pathname.includes('/category/') ? 'active' : ''}`}>
-                            <Link to={`${storePath}/products`} className="category-link">All Products</Link>
+                        <li className={`category-item ${!categoryId ? 'active' : ''}`}>
+                            <Link to={`${storePath}/products`} className="category-link" aria-current={pathname.endsWith('/products') ? 'page' : undefined}>All Products</Link>
                         </li>
-                        {categories.map((category, index) => (
-                            <li key={category._id || category.id || index} className="category-item">
-                                <Link to={`${storePath}/category/${category._id || category.id}`} className="category-link">
-                                    {category.name || category}
-                                </Link>
-                            </li>
-                        ))}
+                        {visibleCategories.map(category => {
+                            const id = category._id || category.id;
+                            return (
+                                <li key={id} className={`category-item ${id === categoryId ? 'active' : ''}`}>
+                                    <Link to={`${storePath}/category/${id}`} className="category-link" aria-current={id === categoryId ? 'page' : undefined}>
+                                        {category.name}
+                                    </Link>
+                                </li>
+                            );
+                        })}
                     </ul>
                 </div>
             )}
