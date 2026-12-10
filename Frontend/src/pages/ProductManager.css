@@ -253,7 +253,7 @@
     overflow: hidden;
 }
 
-.product-info p {
+.product-manager .product-info > .text-muted {
     margin: 0;
     font-size: var(--text-xs);
     color: var(--color-text-muted);
