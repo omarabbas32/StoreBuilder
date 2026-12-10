@@ -14,9 +14,9 @@ const uploadService = {
     async uploadImage(file, storeId) {
         try {
             // Validate file type
-            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
             if (!validTypes.includes(file.type)) {
-                toast.error('Invalid file type. Only JPEG, PNG, WebP, and GIF are allowed.');
+                toast.error('Only JPEG, PNG, and WebP images are supported.');
                 return { success: false, error: 'Invalid file type' };
             }
 
@@ -33,6 +33,7 @@ const uploadService = {
 
             // Upload with progress tracking
             const response = await api.post(`/stores/${storeId}/uploads`, formData, {
+                timeout: 30000,
                 headers: {
                     'Content-Type': 'multipart/form-data',
                 },

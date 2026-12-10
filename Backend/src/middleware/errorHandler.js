@@ -9,13 +9,16 @@ const errorHandler = (err, req, res, next) => {
     let message = err.message || 'Internal Server Error';
 
     // Prisma errors
-    if (err.code === 'P2002') {
+    if (err.name === 'MulterError') {
+        statusCode = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+        if (statusCode === 413) message = 'Each image must be 5 MB or smaller';
+    } else if (err.code === 'P2002') {
         statusCode = 409;
         message = 'A record with this value already exists';
     } else if (err.code === 'P2025') {
         statusCode = 404;
         message = 'Record not found';
-    } else if (err.code?.startsWith('P')) {
+    } else if (typeof err.code === 'string' && err.code.startsWith('P')) {
         statusCode = 400;
         message = 'Database operation failed';
     }

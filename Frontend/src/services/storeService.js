@@ -76,48 +76,22 @@ const storeService = {
   },
 
   async uploadImage(formData) {
-    try {
-      const response = await apiClient.post("/media/upload", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      return { success: true, data: response.data };
-    } catch (error) {
-      return {
-        success: false,
-        error: error.response?.data?.error || "Failed to upload image",
-      };
-    }
+    return apiClient.post("/media/upload", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 30000,
+    });
   },
   async uploadMultipleImages(formData) {
-    try {
-      const response = await apiClient.post(
-        "/media/upload-multiple",
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-      return { success: true, data: response.data };
-    } catch (error) {
-      return {
-        success: false,
-        error: error.response?.data?.error || "Failed to upload images",
-      };
-    }
+    return apiClient.post("/media/upload-multiple", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 30000,
+    });
   },
 
   async uploadStoreLogo(file) {
     const formData = new FormData();
     formData.append('image', file);
-    return await apiClient.post('/media/upload', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+    return this.uploadImage(formData);
   },
 
   async completeOnboarding(storeId, answers) {
