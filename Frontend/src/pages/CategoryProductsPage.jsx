@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/formatMoney';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ShoppingCart, Package, Filter } from 'lucide-react';
@@ -136,7 +137,7 @@ const CategoryProductsPage = ({ slug: slugProp }) => {
                                     </div>
                                     <div className="product-info">
                                         <h3>{product.name}</h3>
-                                        <p className="product-price">${product.price}</p>
+                                        <p className="product-price">{formatMoney(product.price, store?.settings?.currency)}</p>
                                     </div>
                                 </Link>
                                 <button
@@ -161,6 +162,7 @@ const CategoryProductsPage = ({ slug: slugProp }) => {
             </footer>
 
             <CartDrawer
+                currency={store?.settings?.currency}
                 isOpen={isCartOpen}
                 onClose={() => setIsCartOpen(false)}
                 brandColor={brandColor}

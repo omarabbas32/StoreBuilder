@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/formatMoney';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck, Truck, RotateCcw } from 'lucide-react';
@@ -125,7 +126,7 @@ const CartPage = ({ slug: slugProp }) => {
                                     </div>
                                     <div className="item-details">
                                         <h3>{item.name}</h3>
-                                        <p className="item-price">${item.price}</p>
+                                        <p className="item-price">{formatMoney(item.price, store?.settings?.currency)}</p>
                                     </div>
                                     <div className="quantity-controls">
                                         <button
@@ -143,7 +144,7 @@ const CartPage = ({ slug: slugProp }) => {
                                         </button>
                                     </div>
                                     <div className="item-total">
-                                        ${(item.price * item.quantity).toFixed(2)}
+                                        {formatMoney(item.price * item.quantity, store?.settings?.currency)}
                                     </div>
                                     <button
                                         className="remove-btn"
@@ -165,7 +166,7 @@ const CartPage = ({ slug: slugProp }) => {
                             <h3>Order Summary</h3>
                             <div className="summary-row">
                                 <span>Subtotal</span>
-                                <span>${getTotal().toFixed(2)}</span>
+                                <span>{formatMoney(getTotal(), store?.settings?.currency)}</span>
                             </div>
                             <div className="summary-row">
                                 <span>Shipping</span>
@@ -173,7 +174,7 @@ const CartPage = ({ slug: slugProp }) => {
                             </div>
                             <div className="summary-row total">
                                 <span>Total</span>
-                                <span>${getTotal().toFixed(2)}</span>
+                                <span>{formatMoney(getTotal(), store?.settings?.currency)}</span>
                             </div>
                             <Button
                                 size="lg"

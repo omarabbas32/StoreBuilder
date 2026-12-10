@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/formatMoney';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { ShoppingBag, Eye, CheckCircle, Clock, Copy, Check, Truck, Package, XCircle } from 'lucide-react';
@@ -198,7 +199,7 @@ const OrderManagement = () => {
                                                     </td>
                                                     <td role="cell" data-label="Customer">{order.customerName}</td>
                                                     <td role="cell" data-label="Date">{new Date(order.createdAt).toLocaleDateString()}</td>
-                                                    <td role="cell" data-label="Total">${parseFloat(order.totalAmount).toFixed(2)}</td>
+                                                    <td role="cell" data-label="Total">{formatMoney(order.totalAmount, store?.settings?.currency)}</td>
                                                     <td role="cell" data-label="Status">
                                                         <span className={`status-badge ${order.status}`}>
                                                             {getStatusIcon(order.status)}
@@ -252,13 +253,13 @@ const OrderManagement = () => {
                                             {selectedOrder.items?.map((item, idx) => (
                                                 <div key={idx} className="order-item">
                                                     <span>Item #{item.productId?.substring(0, 8)} x {item.quantity}</span>
-                                                    <span>${(item.unitPrice * item.quantity).toFixed(2)}</span>
+                                                    <span>{formatMoney(item.unitPrice * item.quantity, store?.settings?.currency)}</span>
                                                 </div>
                                             ))}
                                         </div>
                                         <div className="order-total">
                                             <span>Total</span>
-                                            <span>${parseFloat(selectedOrder.totalAmount).toFixed(2)}</span>
+                                            <span>{formatMoney(selectedOrder.totalAmount, store?.settings?.currency)}</span>
                                         </div>
                                     </div>
 

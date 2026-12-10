@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/formatMoney';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, ArrowRight, Package, Truck, CheckCircle, Clock, XCircle, ChevronRight, Star } from 'lucide-react';
@@ -179,7 +180,7 @@ const MyOrders = () => {
                                             <span className="item-details">Qty: {item.quantity}</span>
                                         </div>
                                         <div className="item-actions">
-                                            <span className="item-price">${(parseFloat(item.unitPrice) * item.quantity).toFixed(2)}</span>
+                                            <span className="item-price">{formatMoney(item.unitPrice * item.quantity, order.currency)}</span>
                                             {(order.status === 'delivered' || order.status === 'completed' || order.status === 'paid') && (
                                                 <button
                                                     className="btn-review-item"
@@ -200,7 +201,7 @@ const MyOrders = () => {
                             <div className="order-footer">
                                 <div className="order-total-group">
                                     <span className="order-total-label">Total Amount</span>
-                                    <span className="order-total-amount">${parseFloat(order.totalAmount).toFixed(2)}</span>
+                                    <span className="order-total-amount">{formatMoney(order.totalAmount, order.currency)}</span>
                                 </div>
                                 <Link to={`${storePath}/order-success?orderId=${order.id}`} className="view-details-btn">
                                     View Details

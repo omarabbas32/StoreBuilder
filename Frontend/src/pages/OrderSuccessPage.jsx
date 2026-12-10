@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/formatMoney';
 import { useEffect, useState, cloneElement } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CheckCircle, Package, ArrowRight, Home, Copy, Check, Clock, Truck, XCircle } from 'lucide-react';
@@ -129,7 +130,7 @@ const OrderSuccessPage = ({ slug: slugProp }) => {
                                     <div className={`status-pill status-${order.status}`}>
                                         {order.status}
                                     </div>
-                                    <span className="order-total-summary">Total: ${parseFloat(order.totalAmount).toFixed(2)}</span>
+                                    <span className="order-total-summary">Total: {formatMoney(order.totalAmount, order.currency ?? store?.settings?.currency)}</span>
                                 </div>
                             )}
                         </div>

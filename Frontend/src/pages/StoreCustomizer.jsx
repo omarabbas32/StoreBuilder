@@ -1949,6 +1949,7 @@ const StoreCustomizer = () => {
             {/* Asset Library Modal */}
             {showProductPicker && (
                 <ProductPicker
+                    currency={store.settings?.currency}
                     products={allProducts}
                     selectedIds={getCurrentlySelectedIds()}
                     onToggle={(id) => toggleProductSelection(id, activePickerComponentId)}

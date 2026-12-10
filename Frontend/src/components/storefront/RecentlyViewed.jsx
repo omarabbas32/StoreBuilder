@@ -1,3 +1,4 @@
+import { formatMoney } from '../../utils/formatMoney';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock } from 'lucide-react';
@@ -5,7 +6,7 @@ import { useStorePath } from '../../hooks/useStorePath';
 import { formatImageUrl } from '../../utils/imageUtils';
 import './RecentlyViewed.css';
 
-const RecentlyViewed = ({ currentProductId }) => {
+const RecentlyViewed = ({ currentProductId, storeId, currency }) => {
     const [recentProducts, setRecentProducts] = useState([]);
     const storePath = useStorePath();
 
@@ -16,14 +17,14 @@ const RecentlyViewed = ({ currentProductId }) => {
                 const parsed = JSON.parse(stored);
                 // Filter out current product and return last 4
                 const filtered = parsed
-                    .filter(p => p.id !== currentProductId)
+                    .filter(p => p.id !== currentProductId && p.storeId === storeId)
                     .slice(0, 4);
                 setRecentProducts(filtered);
             } catch (e) {
                 console.error('Error parsing recently viewed products', e);
             }
         }
-    }, [currentProductId]);
+    }, [currentProductId, storeId]);
 
     if (recentProducts.length === 0) return null;
 
@@ -49,7 +50,7 @@ const RecentlyViewed = ({ currentProductId }) => {
                         </div>
                         <div className="recent-info">
                             <p className="recent-name">{product.name}</p>
-                            <p className="recent-price">${product.price}</p>
+                            <p className="recent-price">{formatMoney(product.price, currency)}</p>
                         </div>
                     </Link>
                 ))}

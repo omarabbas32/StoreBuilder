@@ -1,3 +1,4 @@
+import { formatMoney } from '../../utils/formatMoney';
 import { X, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useCartStore from '../../store/cartStore';
@@ -6,7 +7,7 @@ import { useStorePath } from '../../hooks/useStorePath';
 import { formatImageUrl } from '../../utils/imageUtils';
 import './CartDrawer.css';
 
-const CartDrawer = ({ isOpen, onClose, brandColor }) => {
+const CartDrawer = ({ isOpen, onClose, brandColor, currency }) => {
     const navigate = useNavigate();
     const storePath = useStorePath();
     const { items, updateQuantity, removeItem, getTotal, getItemCount, clearCart } = useCartStore();
@@ -52,7 +53,7 @@ const CartDrawer = ({ isOpen, onClose, brandColor }) => {
                                             <Trash2 size={16} />
                                         </button>
                                     </div>
-                                    <p className="item-price">${parseFloat(item.price).toFixed(2)}</p>
+                                    <p className="item-price">{formatMoney(item.price, currency)}</p>
                                     <div className="item-quantity">
                                         <button
                                             onClick={() => updateQuantity(item.id, item.quantity - 1)}
@@ -78,7 +79,7 @@ const CartDrawer = ({ isOpen, onClose, brandColor }) => {
                         <div className="cart-summary">
                             <div className="summary-row total">
                                 <span>Total</span>
-                                <span>${getTotal().toFixed(2)}</span>
+                                <span>{formatMoney(getTotal(), currency)}</span>
                             </div>
                         </div>
                         <div className="cart-actions">

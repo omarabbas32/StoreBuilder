@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/formatMoney';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ShoppingCart, ShieldCheck } from 'lucide-react';
@@ -77,6 +78,7 @@ const ProductDetail = () => {
             const recentlyViewed = JSON.parse(localStorage.getItem('recentlyViewed') || '[]');
             const newItem = {
                 id: p.id || p._id,
+                storeId: p.storeId || p.store_id,
                 name: p.name,
                 price: p.price,
                 image: p.images?.[0],
@@ -142,7 +144,7 @@ const ProductDetail = () => {
 
                     <div className="product-info-panel">
                         <h1 className="product-name">{product.name}</h1>
-                        <div className="product-price">${product.price}</div>
+                        <div className="product-price">{formatMoney(product.price, store?.settings?.currency)}</div>
 
                         <div className="product-description">
                             <h3>Description</h3>
@@ -185,7 +187,7 @@ const ProductDetail = () => {
                     </div>
                 </div>
 
-                <RecentlyViewed currentProductId={productId} />
+                <RecentlyViewed currentProductId={productId} storeId={product.storeId || product.store_id} currency={store?.settings?.currency} />
             </div>
         </div>
     );
