@@ -57,9 +57,9 @@ const onboardingService = {
     /**
      * Send chat messages to AI Assistant
      */
-    async assistantChat(messages, provider) {
+    async assistantChat(messages, provider, storeId) {
         try {
-            const response = await apiClient.post('/onboarding/assistant-chat', { messages, provider });
+            const response = await apiClient.post('/onboarding/assistant-chat', { messages, provider, storeId });
             return response;
         } catch (error) {
             return {

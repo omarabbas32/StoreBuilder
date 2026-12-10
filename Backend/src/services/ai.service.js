@@ -392,6 +392,7 @@ class AIService {
 
         return `
         User ID: ${context.user?.id}
+        ${context.activeStoreId ? `Selected dashboard store: ${context.activeStoreId}` : ''}
         ${richContext}
         `;
     }
@@ -428,6 +429,7 @@ class AIService {
            - URL: /products
            - Required: ["name", "price", "storeId"]
            - Optional: ["description", "stock", "categoryId"]
+           - When a dashboard store is selected, use its storeId. Ask the user to switch stores if they want to create the product elsewhere.
         
         3. UPDATE_PRODUCT
            - Method: PUT

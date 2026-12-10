@@ -24,12 +24,14 @@ class ProductService {
      * Create product
      * Business Rules:
      * - Store must exist
-     * - Category must exist and belong to store
+     * - Category is optional. If provided, it must belong to the store.
      * - Price must be positive
      * - Stock must be non-negative
      */
     async createProduct(dto, ownerId) {
         const { storeId, categoryId, price, stock } = dto;
+
+        if (!storeId) throw new AppError('Select a store before creating a product', 400);
 
         // Business Rule 1: Store must exist and belong to owner
         const store = await this.storeModel.findById(storeId);
@@ -40,13 +42,14 @@ class ProductService {
             throw new AppError('You do not own this store', 403);
         }
 
-        // Business Rule 2: Category must exist and belong to store
-        const category = await this.categoryModel.findById(categoryId);
-        if (!category) {
-            throw new AppError('Category not found', 404);
-        }
-        if (category.store_id !== storeId) {
-            throw new AppError('Category does not belong to this store', 400);
+        if (categoryId != null) {
+            const category = await this.categoryModel.findById(categoryId);
+            if (!category) {
+                throw new AppError('Category not found', 404);
+            }
+            if (category.store_id !== storeId) {
+                throw new AppError('Category does not belong to this store', 400);
+            }
         }
 
         // Business Rule 3: Validation
@@ -64,7 +67,7 @@ class ProductService {
             description: dto.description,
             price: dto.price,
             stock: dto.stock,
-            category_id: categoryId,
+            category_id: categoryId ?? null,
             images: dto.images || []
         });
 

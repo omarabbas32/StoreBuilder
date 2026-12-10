@@ -201,7 +201,7 @@ const UserDashboard = () => {
                 ))}
             </div>
 
-            <AIAssistant />
+            <AIAssistant storeId={store?.id || store?._id} />
         </div>
     );
 };
