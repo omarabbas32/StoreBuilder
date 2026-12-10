@@ -26,7 +26,7 @@ const updateProductSchema = z.object({
     description: z.string().optional(),
     price: z.number().positive().max(9999999.99).optional(),
     stock: z.number().int().min(0).optional(),
-    categoryId: z.string().uuid().optional(),
+    categoryId: z.string().uuid().nullable().optional(),
     images: z.array(z.string().url()).optional()
 });
 

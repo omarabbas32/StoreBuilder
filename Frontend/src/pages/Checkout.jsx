@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/formatMoney';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ShoppingBag, CreditCard, ChevronLeft, CheckCircle, ShieldCheck, Truck, RotateCcw } from 'lucide-react';
@@ -253,7 +254,7 @@ const Checkout = () => {
                                 </div>
 
                                 <Button type="submit" size="lg" fullWidth loading={loading}>
-                                    Place Order (${getTotal().toFixed(2)})
+                                    Place Order ({formatMoney(getTotal(), store?.settings?.currency)})
                                 </Button>
                             </form>
                         </Card>
@@ -268,14 +269,14 @@ const Checkout = () => {
                                         <div className="item-info">
                                             <p className="item-name">{item.name} x {item.quantity}</p>
                                         </div>
-                                        <p className="item-total">${(item.price * item.quantity).toFixed(2)}</p>
+                                        <p className="item-total">{formatMoney(item.price * item.quantity, store?.settings?.currency)}</p>
                                     </div>
                                 ))}
                             </div>
                             <div className="summary-totals">
                                 <div className="summary-row">
                                     <span>Subtotal</span>
-                                    <span>${getTotal().toFixed(2)}</span>
+                                    <span>{formatMoney(getTotal(), store?.settings?.currency)}</span>
                                 </div>
                                 <div className="summary-row">
                                     <span>Shipping</span>
@@ -283,7 +284,7 @@ const Checkout = () => {
                                 </div>
                                 <div className="summary-row total">
                                     <span>Total</span>
-                                    <span>${getTotal().toFixed(2)}</span>
+                                    <span>{formatMoney(getTotal(), store?.settings?.currency)}</span>
                                 </div>
                             </div>
 

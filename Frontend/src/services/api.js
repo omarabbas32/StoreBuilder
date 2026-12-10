@@ -51,7 +51,10 @@ apiClient.interceptors.response.use(
     },
     (error) => {
         const status = error.response?.status;
-        const message = error.response?.data?.message || error.response?.data?.error || 'An unexpected error occurred';
+        const message = error.response?.data?.message || error.response?.data?.error ||
+            (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT'
+                ? 'The request timed out. Please try again.'
+                : 'An unexpected error occurred');
 
         // Log error for developers
         console.error(`API Error [${status}]:`, message);

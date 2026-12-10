@@ -1,4 +1,6 @@
 const { asyncHandler } = require('../middleware/errorHandler');
+const AppError = require('../utils/AppError');
+const { z } = require('zod');
 const { v4: uuidv4 } = require('uuid');
 const Replicate = require('replicate');
 
@@ -6,28 +8,52 @@ const replicate = process.env.REPLICATE_API_TOKEN
     ? new Replicate({ auth: process.env.REPLICATE_API_TOKEN })
     : null;
 
+const storeIdSchema = z.string().uuid();
+
+function uploadRecord(storeId, image) {
+    return {
+        id: uuidv4(),
+        store_id: storeId,
+        filename: image.publicId,
+        original_name: image.originalName,
+        file_path: image.url,
+        file_size: image.size,
+        mime_type: image.format,
+    };
+}
+
 class MediaController {
     constructor(uploadService, prisma) {
         this.uploadService = uploadService;
         this.prisma = prisma;
     }
 
+    authorizeUploadStore = asyncHandler(async (req, res, next) => {
+        const storeId = req.params.storeId ?? req.query.storeId;
+        if (storeId === undefined) return next();
+        if (!storeIdSchema.safeParse(storeId).success) {
+            throw new AppError('A valid store ID is required', 400);
+        }
+        const store = await this.prisma.store.findFirst({
+            where: { id: storeId, owner_id: req.user.id },
+            select: { id: true }
+        });
+        if (!store) throw new AppError('Store not found', 404);
+        req.uploadStoreId = store.id;
+        next();
+    });
+
     uploadImage = asyncHandler(async (req, res) => {
-        const { storeId } = req.params;
+        const storeId = req.uploadStoreId;
         const result = await this.uploadService.uploadFile(req.file);
 
         if (storeId) {
             // Save metadata to DB
             const upload = await this.prisma.upload.create({
-                data: {
-                    id: uuidv4(),
-                    store_id: storeId,
-                    filename: result.publicId,
-                    original_name: result.originalName,
-                    file_path: result.url,
-                    file_size: result.size,
-                    mime_type: result.format,
-                }
+                data: uploadRecord(storeId, result)
+            }).catch(error => {
+                this.uploadService.discardUploadedFile(result.publicId);
+                throw error;
             });
             return res.status(200).json({ success: true, data: upload });
         }
@@ -39,7 +65,7 @@ class MediaController {
     });
 
     listByStore = asyncHandler(async (req, res) => {
-        const { storeId } = req.params;
+        const storeId = req.uploadStoreId;
         const uploads = await this.prisma.upload.findMany({
             where: { store_id: storeId },
             orderBy: { created_at: 'desc' }
@@ -60,20 +86,28 @@ class MediaController {
 
     delete = asyncHandler(async (req, res) => {
         const { id } = req.params;
-        const upload = await this.prisma.upload.findUnique({ where: { id } });
-
-        if (!upload) {
+        if (!storeIdSchema.safeParse(id).success) {
+            throw new AppError('A valid upload ID is required', 400);
+        }
+        const result = await this.prisma.upload.deleteMany({
+            where: { id, store_id: req.uploadStoreId }
+        });
+        if (result.count === 0) {
             return res.status(404).json({ success: false, message: 'Upload not found' });
         }
-
-        await this.uploadService.deleteFile(upload.filename);
-        await this.prisma.upload.delete({ where: { id } });
 
         res.status(200).json({ success: true, message: 'Upload deleted successfully' });
     });
 
     uploadMultiple = asyncHandler(async (req, res) => {
         const result = await this.uploadService.uploadMultiple(req.files);
+        if (req.uploadStoreId) {
+            const records = result.map(image => uploadRecord(req.uploadStoreId, image));
+            await this.prisma.upload.createMany({ data: records }).catch(error => {
+                for (const image of result) this.uploadService.discardUploadedFile(image.publicId);
+                throw error;
+            });
+        }
         res.status(200).json({
             success: true,
             data: {

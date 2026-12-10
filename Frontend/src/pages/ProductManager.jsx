@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY, formatMoney } from '../utils/formatMoney';
 import { useEffect, useState } from "react";
 import { Plus, Edit, Trash2, GripVertical, Save, ChevronLeft, ChevronRight } from "lucide-react";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
@@ -9,6 +10,7 @@ import Input from "../components/ui/Input";
 import MultiImageUpload from "../components/ui/MultiImageUpload";
 import PageLoader from "../components/ui/PageLoader";
 import productService from "../services/productService";
+import storeService from "../services/storeService";
 import categoryService from "../services/categoryService";
 import useAuthStore from "../store/authStore";
 import { useToast } from "../components/ui/Toast";
@@ -16,7 +18,7 @@ import "../styles/empty-states.css";
 import "./ProductManager.css";
 
 const ProductManager = () => {
-  const { store } = useAuthStore();
+  const { store, setStore } = useAuthStore();
   const { success, error: showError } = useToast();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -25,6 +27,7 @@ const ProductManager = () => {
   const [showForm, setShowForm] = useState(false);
   const [isReordering, setIsReordering] = useState(false);
   const [isSavingOrder, setIsSavingOrder] = useState(false);
+  const [isSavingCurrency, setIsSavingCurrency] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -114,6 +117,22 @@ const ProductManager = () => {
     }
   };
 
+  const changeCurrency = async (event) => {
+    const currency = event.target.value;
+    setIsSavingCurrency(true);
+    try {
+      const result = await storeService.updateStore(store.id, { settings: { currency } });
+      if (!result.success) {
+        showError(result.error || "Failed to save store currency");
+        return;
+      }
+      if (useAuthStore.getState().store?.id === store.id) setStore(result.data);
+      success("Store currency updated");
+    } finally {
+      setIsSavingCurrency(false);
+    }
+  };
+
   const handleDelete = async (id) => {
     if (confirm("Are you sure you want to delete this product?")) {
       await productService.deleteProduct(id);
@@ -138,10 +157,9 @@ const ProductManager = () => {
 
     const submissionData = {
       ...formData,
-      categoryId: formData.categoryId || undefined,
+      categoryId: formData.categoryId || null,
       price: parseFloat(formData.price) || 0,
       stock: parseInt(formData.stock, 10) || 0,
-      storeId: store?.id,
     };
 
     const result = await productService.updateProduct(editingProduct.id, submissionData);
@@ -232,6 +250,20 @@ const ProductManager = () => {
           <p className="text-muted">
             Manage your product catalog for {store.name}
           </p>
+          <label className="product-currency-setting">
+            Store currency
+            <select
+              value={store.settings?.currency || DEFAULT_CURRENCY}
+              onChange={changeCurrency}
+              disabled={isSavingCurrency}
+            >
+              <option value="USD">USD — US Dollar</option>
+              <option value="EGP">EGP — Egyptian Pound</option>
+              {store.settings?.currency && !["USD", "EGP"].includes(store.settings.currency) && (
+                <option value={store.settings.currency}>{store.settings.currency}</option>
+              )}
+            </select>
+          </label>
         </div>
         <div className="header-actions">
           {isReordering && (
@@ -328,9 +360,10 @@ const ProductManager = () => {
               style={{ marginBottom: "var(--space-4)" }}
             >
               <MultiImageUpload
+                storeId={store.id}
                 label="Product Images"
                 value={formData.images}
-                onChange={(urls) => setFormData({ ...formData, images: urls })}
+                onChange={(urls) => setFormData(previous => ({ ...previous, images: urls }))}
                 maxImages={5}
               />
             </div>
@@ -429,7 +462,7 @@ const ProductManager = () => {
                               </p>
                               <div className="product-meta">
                                 <span className="product-price">
-                                  ${product.price}
+                                  {formatMoney(product.price, store?.settings?.currency)}
                                 </span>
                                 <span className="product-stock">
                                   Stock: {product.stock}
@@ -558,7 +591,7 @@ const ProductManager = () => {
                     fontSize: '1rem'
                   }}
                 >
-                  <option value="">Select a category</option>
+                  <option value="">No category</option>
                   {categories.map(cat => (
                     <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
@@ -566,9 +599,10 @@ const ProductManager = () => {
               </div>
               <div className="form-group" style={{ marginBottom: "var(--space-4)" }}>
                 <MultiImageUpload
+                  storeId={store.id}
                   label="Product Images"
                   value={formData.images}
-                  onChange={(urls) => setFormData({ ...formData, images: urls })}
+                  onChange={(urls) => setFormData(previous => ({ ...previous, images: urls }))}
                   maxImages={5}
                 />
               </div>

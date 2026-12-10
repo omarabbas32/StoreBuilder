@@ -186,6 +186,7 @@ const CategoriesPage = ({ slug: slugProp }) => {
             )}
 
             <CartDrawer
+                currency={store?.settings?.currency}
                 isOpen={isCartOpen}
                 onClose={() => setIsCartOpen(false)}
                 brandColor={brandColor}

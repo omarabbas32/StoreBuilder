@@ -87,6 +87,9 @@ class ProductService {
 
         // Business Rule 2: Store ownership
         const store = await this.storeModel.findById(product.store_id);
+        if (!store) {
+            throw new AppError('Store not found', 404);
+        }
         if (store.owner_id !== ownerId) {
             throw new AppError('You do not own this store', 403);
         }
@@ -99,8 +102,20 @@ class ProductService {
             throw new AppError('Stock cannot be negative', 400);
         }
 
-        // Update product
-        const updated = await this.productModel.update(productId, dto);
+        const { name, description, price, stock, images, categoryId } = dto;
+        const data = { name, description, price, stock, images };
+        if (categoryId !== undefined) {
+            if (categoryId !== null) {
+                const category = await this.categoryModel.findById(categoryId);
+                if (!category) throw new AppError('Category not found', 404);
+                if (category.store_id !== product.store_id) {
+                    throw new AppError('Category does not belong to this store', 400);
+                }
+            }
+            data.category_id = categoryId;
+        }
+
+        const updated = await this.productModel.update(productId, data);
 
         // Trigger stock.low webhook if stock is low (threshold: 5)
         if (this.webhookService && updated.stock !== null && updated.stock <= 5) {

@@ -8,6 +8,7 @@ class OrderResponseDTO {
         this.storeId = order.store_id;
         this.customerId = order.customer_id;
         this.totalAmount = parseFloat(order.total_amount);
+        this.currency = order.store?.settings?.currency;
         this.status = order.status;
         this.customerName = order.customer_name;
         this.customerEmail = order.customer_email;

@@ -1,10 +1,11 @@
+import { formatMoney } from '../../utils/formatMoney';
 import React, { useState, useMemo } from 'react';
 import { X, Search, Check, ShoppingBag } from 'lucide-react';
 import Button from './Button';
 import { formatImageUrl } from '../../utils/imageUtils';
 import './ProductPicker.css';
 
-const ProductPicker = ({ onClose, products = [], selectedIds = [], onToggle }) => {
+const ProductPicker = ({ onClose, products = [], selectedIds = [], onToggle, currency }) => {
     const [searchQuery, setSearchQuery] = useState('');
 
     const filteredProducts = useMemo(() => {
@@ -68,7 +69,7 @@ const ProductPicker = ({ onClose, products = [], selectedIds = [], onToggle }) =
                                         </div>
                                         <div className="product-info">
                                             <span className="product-name">{product.name}</span>
-                                            <span className="product-price">${parseFloat(product.price).toFixed(2)}</span>
+                                            <span className="product-price">{formatMoney(product.price, currency)}</span>
                                         </div>
                                     </div>
                                 );

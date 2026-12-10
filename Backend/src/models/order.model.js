@@ -13,6 +13,7 @@ class OrderModel {
             where: { id },
             ...(includeItems && {
                 include: {
+                    store: { select: { settings: true } },
                     order_items: {
                         include: {
                             product: true
@@ -51,15 +52,16 @@ class OrderModel {
             orderBy: { created_at: 'desc' },
             ...(limit && { take: parseInt(limit) }),
             ...(offset && { skip: parseInt(offset) }),
-            ...(includeItems && {
-                include: {
+            include: {
+                store: { select: { settings: true } },
+                ...(includeItems && {
                     order_items: {
                         include: {
                             product: true
                         }
                     }
-                }
-            })
+                })
+            }
         });
     }
 

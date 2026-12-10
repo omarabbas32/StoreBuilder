@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/formatMoney';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Package, ShoppingCart, DollarSign, TrendingUp, Plus, Store as StoreIcon } from 'lucide-react';
@@ -71,7 +72,7 @@ const UserDashboard = () => {
 
         if (ordersResult.success) {
             totalOrders = ordersResult.pagination?.total || ordersResult.data?.length || 0;
-            revenue = ordersResult.data?.reduce((sum, order) => sum + parseFloat(order.total_amount), 0) || 0;
+            revenue = ordersResult.data?.reduce((sum, order) => sum + Number(order.totalAmount ?? order.total_amount ?? 0), 0) || 0;
         }
 
         if (categoriesResult.success) {
@@ -132,7 +133,7 @@ const UserDashboard = () => {
         {
             icon: DollarSign,
             label: 'Revenue',
-            value: `$${stats.revenue}`,
+            value: formatMoney(stats.revenue, store?.settings?.currency),
             color: 'success',
         },
         {

@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/formatMoney';
 import { useEffect, useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import storeService from '../services/storeService';
@@ -360,7 +361,7 @@ const Storefront = ({ slug: slugProp }) => {
                                             </div>
                                             <div className="product-info">
                                                 <h3>{product.name}</h3>
-                                                <p className="product-price">${product.price}</p>
+                                                <p className="product-price">{formatMoney(product.price, store?.settings?.currency)}</p>
                                             </div>
                                         </Link>
                                         <button
@@ -386,6 +387,9 @@ const Storefront = ({ slug: slugProp }) => {
 
         const isHighlight = type === 'highlight' || name.toLowerCase().includes('highlight');
         if (isHighlight) {
+            if (!isPreview && ![content.title, content.description, content.image, content.miniImage].some(Boolean)) {
+                return null;
+            }
             return (
                 <SectionWrapper
                     key={component.id}
@@ -396,6 +400,8 @@ const Storefront = ({ slug: slugProp }) => {
                     <section className="highlight-section container" id={`section-${component.id}`}>
                         <SydneyHighlight
                             {...content}
+                            componentId={component.id}
+                            isPreview={isPreview}
                             brandColor={brandColor}
                         />
                     </section>
@@ -514,6 +520,7 @@ const Storefront = ({ slug: slugProp }) => {
             )}
 
             <CartDrawer
+                currency={store?.settings?.currency}
                 isOpen={isCartOpen}
                 onClose={() => setIsCartOpen(false)}
                 brandColor={brandColor}

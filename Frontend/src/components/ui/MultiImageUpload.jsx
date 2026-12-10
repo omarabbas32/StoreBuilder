@@ -1,30 +1,27 @@
 import { useState } from "react";
-import { Upload, X, Loader2, Image as ImageIcon } from "lucide-react";
+import { Upload, X, Loader2 } from "lucide-react";
 import storeService from "../../services/storeService";
 import "./MultiImageUpload.css";
 
-const MultiImageUpload = ({ value = [], onChange, label, maxImages = 5 }) => {
+const MultiImageUpload = ({ value = [], onChange, label, maxImages = 5, storeId }) => {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
 
   const handleFileChange = async (e) => {
     const files = Array.from(e.target.files);
+    e.target.value = "";
     if (!files.length) return;
 
-    // Validation
-    const validFiles = files.filter((file) => {
-      if (!file.type.startsWith("image/")) {
-        setError("Some files are not images");
-        return false;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        setError("Some files exceed 5MB");
-        return false;
-      }
-      return true;
-    });
+    if (files.some(file => !["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type))) {
+      setError("Only JPEG, PNG, and WebP images are supported.");
+      return;
+    }
+    if (files.some(file => file.size > 5 * 1024 * 1024)) {
+      setError("Each image must be 5 MB or smaller.");
+      return;
+    }
 
-    if (value.length + validFiles.length > maxImages) {
+    if (value.length + files.length > maxImages) {
       setError(`You can only upload up to ${maxImages} images`);
       return;
     }
@@ -33,13 +30,12 @@ const MultiImageUpload = ({ value = [], onChange, label, maxImages = 5 }) => {
     setError(null);
 
     const formData = new FormData();
-    validFiles.forEach((file) => formData.append("images", file));
+    files.forEach((file) => formData.append("images", file));
 
     try {
-      const result = await storeService.uploadMultipleImages(formData);
+      const result = await storeService.uploadMultipleImages(formData, storeId);
 
-      if (result.success && result.data?.images) {
-        // According to MediaController, result.data.images is the array
+      if (result.success && Array.isArray(result.data?.images)) {
         const newUrls = result.data.images.map((img) => img.url);
         onChange([...value, ...newUrls]);
       } else {
@@ -71,6 +67,7 @@ const MultiImageUpload = ({ value = [], onChange, label, maxImages = 5 }) => {
               className="remove-image-btn"
               onClick={() => handleRemove(index)}
               type="button"
+              disabled={uploading}
             >
               <X size={14} />
             </button>
@@ -84,7 +81,7 @@ const MultiImageUpload = ({ value = [], onChange, label, maxImages = 5 }) => {
             type="file"
             className="file-input"
             onChange={handleFileChange}
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             multiple
             disabled={uploading}
           />
@@ -105,7 +102,7 @@ const MultiImageUpload = ({ value = [], onChange, label, maxImages = 5 }) => {
         </label>
       )}
 
-      {error && <p className="upload-error">{error}</p>}
+      {error && <p className="upload-error" role="alert">{error}</p>}
     </div>
   );
 };
