@@ -349,7 +349,7 @@ const ProductManager = () => {
                   fontSize: '1rem'
                 }}
               >
-                <option value="">Select a category</option>
+                <option value="">No category</option>
                 {categories.map(cat => (
                   <option key={cat.id} value={cat.id}>{cat.name}</option>
                 ))}
