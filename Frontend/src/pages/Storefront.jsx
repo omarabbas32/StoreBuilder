@@ -387,6 +387,9 @@ const Storefront = ({ slug: slugProp }) => {
 
         const isHighlight = type === 'highlight' || name.toLowerCase().includes('highlight');
         if (isHighlight) {
+            if (!isPreview && ![content.title, content.description, content.image, content.miniImage].some(Boolean)) {
+                return null;
+            }
             return (
                 <SectionWrapper
                     key={component.id}
@@ -397,6 +400,8 @@ const Storefront = ({ slug: slugProp }) => {
                     <section className="highlight-section container" id={`section-${component.id}`}>
                         <SydneyHighlight
                             {...content}
+                            componentId={component.id}
+                            isPreview={isPreview}
                             brandColor={brandColor}
                         />
                     </section>

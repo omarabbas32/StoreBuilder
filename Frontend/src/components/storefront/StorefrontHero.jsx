@@ -103,7 +103,6 @@ const StorefrontHero = ({
                         ) : (
                             <div className="visual-icon">✨</div>
                         )}
-                        <div className="visual-badge">New Arrival</div>
                     </div>
                 </div>
             </div>

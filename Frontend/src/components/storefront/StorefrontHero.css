@@ -289,17 +289,6 @@
     border-radius: inherit;
 }
 
-.visual-badge {
-    padding: 0.5rem 1.25rem;
-    background: var(--hero-brand-color, #2563eb);
-    color: white;
-    border-radius: 100px;
-    font-weight: 700;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
 .hero-scroll-indicator {
     position: absolute;
     bottom: 2rem;
