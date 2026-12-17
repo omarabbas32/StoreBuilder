@@ -7,7 +7,14 @@ const ProductController = require('../controllers/product.controller');
 process.env.JWT_SECRET = 'reorder-route-test-secret';
 const calls = [];
 require.cache[require.resolve('../container')] = {
-    exports: { productController: new ProductController({ reorderProducts: async (dto, userId) => calls.push({ dto, userId }) }) }
+    exports: {
+        productController: new ProductController({ reorderProducts: async (dto, userId) => calls.push({ dto, userId }) }),
+        // The shared router also mounts these handlers during initialization.
+        mediaController: Object.fromEntries(
+            ['authorizeUploadStore', 'uploadImage', 'listByStore', 'delete', 'uploadMultiple']
+                .map(name => [name, () => assert.fail('Unexpected media request')])
+        )
+    }
 };
 const router = require('./index');
 const ids = ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002'];

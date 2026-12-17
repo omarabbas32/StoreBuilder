@@ -122,6 +122,7 @@ router.use('/components', componentRouter);
 
 // Onboarding
 const onboardingRouter = express.Router();
+onboardingRouter.post('/preview', require('./store-preview')(container.aiService));
 onboardingRouter.get('/schema', (req, res, next) => container.onboardingController.getSchema(req, res, next));
 onboardingRouter.post('/complete/:id', auth, (req, res, next) => container.onboardingController.completeStoreOnboarding(req, res, next));
 onboardingRouter.post('/assistant-chat', auth, (req, res, next) => container.onboardingController.assistantChat(req, res, next));
