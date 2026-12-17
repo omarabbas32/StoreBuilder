@@ -62,8 +62,10 @@ export default function CatalogReview({ page, onChange }) {
 }
 
 export function CatalogCards({ page }) {
-    return page.products.map((item, i) => <div key={i} className="catalog-card">
-        {item.image && <img src={item.image} alt={item.name} loading="lazy" referrerPolicy="no-referrer"/>}
+    return page.products.map((item, i) => <div key={i} className="catalog-card" style={{ '--card': i }}>
+        {item.image && <img key={item.image} src={item.image} alt={item.name} decoding="async" referrerPolicy="no-referrer"
+            onLoad={event => event.currentTarget.classList.add('decoded')}
+            onError={event => { event.currentTarget.hidden = true; }}/>}
         <small>{!item.include ? 'Excluded' : page.approved ? item.category : 'Preview · ' + item.category}</small>
         {item.name}<span>{formatMoney(item.price, page.currency)}</span>
     </div>);
