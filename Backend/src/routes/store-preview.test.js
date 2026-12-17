@@ -5,6 +5,9 @@ const handler = require('./store-preview');
 const prompt = 'A new coffee roaster';
 const brand = { name: 'Ember', color: '#902233', accent: '#112233' };
 const page = { title: 'Wake up', subtitle: 'Fresh every day', collection: 'Shop beans', ideas: ['Light', 'Dark', 'Decaf'] };
+page.currency = 'EGP';
+page.heroPhoto = 'latte';
+page.products = page.ideas.map(name => ({ name, description: 'Fresh roast', category: 'Beans', price: 190, photo: 'beans' }));
 
 function fixture(outputs) {
     const create = async () => ({ choices: [{ message: { content: JSON.stringify(outputs.shift()) } }] });

@@ -52,7 +52,7 @@ class StoreService {
         }
 
         // Create store
-        const store = await this.storeModel.create({
+        const storeData = {
             owner_id: ownerId,
             name,
             slug,
@@ -68,7 +68,30 @@ class StoreService {
             linkedin_url: linkedin_url || null,
             tiktok_url: tiktok_url || null,
             settings: settings || {}
-        });
+        };
+
+        if (dto.catalog?.length) {
+            return this.prisma.$transaction(async tx => {
+                const store = await tx.store.create({ data: storeData });
+                const categories = new Map();
+                for (const name of ['All Products', ...dto.catalog.map(item => item.category)]) {
+                    const key = name.trim().toLowerCase();
+                    if (categories.has(key)) continue;
+                    const slug = key.normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'collection';
+                    const category = await tx.category.create({ data: {
+                        store_id: store.id, name, slug: categories.size ? slug + '-' + categories.size : 'all-products'
+                    } });
+                    categories.set(key, category.id);
+                }
+                await tx.product.createMany({ data: dto.catalog.map((item, index) => ({
+                    store_id: store.id, category_id: categories.get(item.category.trim().toLowerCase()),
+                    name: item.name, description: item.description, price: item.price, stock: item.stock,
+                    images: item.image ? [item.image] : [], sort_order: index
+                })) });
+                return store;
+            });
+        }
+        const store = await this.storeModel.create(storeData);
 
         // Business Rule: Automatically create a default category "All Products"
         if (this.categoryModel) {
