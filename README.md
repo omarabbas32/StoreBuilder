@@ -22,7 +22,9 @@ Merchants can manage several stores from one account, draft products in conversa
 
 ### Try a merchant workflow
 
-Choose **Build with AI** on the landing page or open [the local builder](http://localhost:5173/create-store). Enter a brief or try the built-in coffee store sample without an API key. With Groq configured, the builder first generates a name and palette, then a headline, collection heading, and three product ideas. Switch between desktop and mobile before signing in to save.
+Choose **Build with AI** on the landing page or open [the local builder](http://localhost:5173/create-store). Try the four sample stores without an API key. Compare the editorial perfume shop with the playful toy shop, then switch to the mobile preview.
+
+With Groq configured, the builder first generates a name, palette, design direction, artwork choice and section order. The second response supplies the homepage copy and three product ideas. Change the direction or move the brand story before saving. The [design settings](Frontend/src/utils/design.js) and [hero component](Frontend/src/components/storefront/DesignHero.jsx) are shared by the preview and the saved homepage.
 
 The saved store contains the branding and homepage copy. Product ideas stay in the preview so merchants can review their actual inventory separately. The original [manual setup](http://localhost:5173/create-store/manual) is available after sign-in.
 

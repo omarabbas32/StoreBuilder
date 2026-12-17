@@ -6,6 +6,8 @@ import productService from '../services/productService';
 import Card from '../components/ui/Card';
 import categoryService from '../services/categoryService';
 import StorefrontHero from '../components/storefront/StorefrontHero';
+import DesignHero from '../components/storefront/DesignHero';
+import { designStyle } from '../utils/design';
 import StorefrontNavbar from '../components/storefront/StorefrontNavbar';
 import StorefrontFooter from '../components/storefront/StorefrontFooter';
 import { useStorePath } from '../hooks/useStorePath';
@@ -231,6 +233,7 @@ const Storefront = ({ slug: slugProp }) => {
     if (error) return <div className="storefront-error"><h1>404</h1><p>{error}</p></div>;
 
     const brandColor = store?.settings?.primaryColor || '#2563eb';
+    const design = store?.settings?.design;
     const colorPalette = store?.settings?.colorPalette || [brandColor, brandColor, brandColor];
     const typography = store?.settings?.typography || {
         fontFamily: 'Inter',
@@ -302,13 +305,19 @@ const Storefront = ({ slug: slugProp }) => {
                     isPreview={isPreview}
                     onRemove={handleRemoveSection}
                 >
-                    <StorefrontHero
+                    {design && component.id === 'hero' ? <DesignHero
+                        design={design}
+                        image={content.image && formatImageUrl(content.image)}
+                        title={<EditableText tag="h1" className="ds-title" componentId={component.id} field="title" value={content.title}/>}
+                        subtitle={<EditableText tag="p" className="ds-subtitle" componentId={component.id} field="subtitle" value={content.subtitle}/>}
+                        action={<Link className="ds-action" to={storePath + '/products'}>{content.ctaText || 'Shop collection'}</Link>}
+                    /> : <StorefrontHero
                         componentId={component.id}
                         {...content}
                         brandColor={brandColor}
                         storeName={store.name}
                         description={store.description}
-                    />
+                    />}
                 </SectionWrapper>
             );
         }
@@ -398,12 +407,14 @@ const Storefront = ({ slug: slugProp }) => {
                     onRemove={handleRemoveSection}
                 >
                     <section className="highlight-section container" id={`section-${component.id}`}>
-                        <SydneyHighlight
+                        {design && component.id === 'highlight' && !content.image && !content.title && !content.miniImage
+                            ? <EditableText tag="p" className="ds-story" componentId={component.id} field="description" value={content.description}/>
+                            : <SydneyHighlight
                             {...content}
                             componentId={component.id}
                             isPreview={isPreview}
                             brandColor={brandColor}
-                        />
+                        />}
                     </section>
                 </SectionWrapper>
             );
@@ -446,7 +457,8 @@ const Storefront = ({ slug: slugProp }) => {
     };
 
     return (
-        <div className="storefront" style={cssVariables}>
+        <div className="storefront" data-direction={design?.direction}
+            style={{ ...cssVariables, ...designStyle(design, brandColor, typography.headingFontFamily) }}>
             {navbarConfig && (
                 <StorefrontNavbar
                     config={navbarConfig}

@@ -39,3 +39,12 @@ test('public preview limits provider calls', async () => {
     for (let i = 0; i < 10; i++) assert.equal((await send({ prompt })).code, 200);
     assert.equal((await send({ prompt })).code, 429);
 });
+
+test('design choices are constrained and generated markup is rejected', async () => {
+    const direction = { ...brand, direction: 'playful', artwork: 'blocks', flow: 'shop-first' };
+    const send = fixture([direction, { ...page, story: '<b>story</b>' }, { ...brand, direction: 'unknown' }]);
+    assert.deepEqual((await send({ prompt })).payload.data, direction);
+    assert.equal((await send({ prompt, brand: { ...brand, artwork: 'remote' } })).code, 400);
+    assert.equal((await send({ prompt, brand: direction })).code, 502);
+    assert.equal((await send({ prompt })).code, 502);
+});

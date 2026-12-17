@@ -1,10 +1,17 @@
 const { z } = require('zod');
 
-const short = z.string().trim().min(2).max(80);
+// Storefront rich-text fields interpret markup. Generated content is plain text.
+const short = z.string().trim().min(2).max(80).regex(/^[^<>]+$/);
+const sentence = z.string().trim().min(3).max(180).regex(/^[^<>]+$/);
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
-const brand = z.object({ name: short, color, accent: color });
+const brand = z.object({
+    name: short, color, accent: color,
+    direction: z.enum(['editorial', 'artisan', 'playful', 'precision']).optional(),
+    artwork: z.enum(['fragrance', 'coffee', 'blocks', 'audio', 'abstract']).optional(),
+    flow: z.enum(['story-first', 'shop-first', 'catalog']).optional()
+});
 const homepage = z.object({
-    title: short, subtitle: z.string().trim().min(3).max(180),
+    title: short, subtitle: sentence, story: sentence.optional(),
     collection: short, ideas: z.array(short).length(3)
 });
 const request = z.object({
@@ -35,8 +42,11 @@ function previewHandler(ai) {
         calls++;
         const second = !!input.data.brand;
         const fields = second
-            ? 'title (short hero headline), subtitle (one sentence under 180 characters), collection (collection heading), ideas (array of exactly three product names)'
-            : 'name (preserve the requested brand name or invent one), color (dark brand color), accent (contrasting secondary color). Both colors must use #RRGGBB';
+            ? 'title (hero headline under 40 characters), subtitle (one sentence), collection (collection heading), ideas (array of exactly three product names), story (one distinctive sentence about the brand, no unsupported factual claims). Match the supplied design direction.'
+            : `name (preserve the requested brand name or invent one), color (dark brand color), accent (contrasting secondary color), both #RRGGBB.
+               Choose direction from editorial (luxury, fashion), artisan (warm, handmade), playful (bold and friendly), precision (technical, minimal).
+               Choose artwork matching the product from fragrance, coffee, blocks (toys), audio (headphones), abstract (anything else).
+               Choose flow from story-first (craft or heritage), shop-first (collection then story), catalog (products only). Honor explicit style preferences.`;
         try {
             const response = await ai.groq.chat.completions.create({
                 model: ai.groqModel,
