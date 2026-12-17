@@ -32,6 +32,7 @@ import OrderSuccessPage from './pages/OrderSuccessPage';
 import MyOrders from './pages/MyOrders';
 import MyTemplates from './pages/MyTemplates';
 import AIStoreCreation from './pages/AIStoreCreation';
+import StoreBuilder from './pages/StoreBuilder';
 import CustomerProfilePage from './pages/CustomerProfilePage';
 
 
@@ -133,9 +134,9 @@ function App() {
                     }
                 />
 
-                {/* Store Creation & Onboarding - Protected but outside dashboard layout */}
+                <Route path="/create-store" element={<StoreBuilder />} />
                 <Route
-                    path="/create-store"
+                    path="/create-store/manual"
                     element={
                         <ProtectedRoute>
                             <AIStoreCreation />

@@ -1,3 +1,4 @@
+import { afterLogin } from '../utils/storeDraft';
 import StorelyBrand from '../components/common/StorelyBrand';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -44,7 +45,7 @@ const LoginPage = () => {
             if (result.data.user.role === 'admin') {
                 navigate('/admin');
             } else {
-                navigate('/dashboard');
+                navigate(afterLogin());
             }
         } else {
             setError(result.error);
