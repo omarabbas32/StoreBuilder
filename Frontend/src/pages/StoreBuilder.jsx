@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Circle, LoaderCircle, Monitor, Smartphone, ShoppingBag } from 'lucide-react';
 import StorelyBrand from '../components/common/StorelyBrand';
+import DesignHero from '../components/storefront/DesignHero';
+import { designFor, designStyle, directions, middleSections } from '../utils/design';
 import api from '../services/api';
 import storeService from '../services/storeService';
 import useAuthStore from '../store/authStore';
@@ -9,16 +11,31 @@ import { draftKey, readDraft, storePayload } from '../utils/storeDraft';
 import './StoreBuilder.css';
 
 const examples = {
+    Perfume: 'Design Maison Noir, a luxury Parisian perfume house with an editorial ink and gold palette.',
+    Toys: 'Happy Planet sells colorful wooden toys. Make it playful with rich blue and sunflower yellow.',
+    Audio: 'Create Pulse, a minimal technical shop for studio headphones with graphite and electric blue.',
     Streetwear: 'Create NOIR, a Cairo streetwear label for oversized hoodies and heavyweight tees. Use midnight blue and charcoal.',
     Coffee: 'Build Ember, a small batch coffee roaster selling single origins and brewing tools. Use warm espresso and copper.',
     Homeware: 'Create Forma, a collection of handmade ceramic bowls and sculptural vases in olive and clay tones.'
 };
 
-const sample = {
+const samples = [{
     prompt: examples.Coffee,
-    brand: { name: 'Ember', color: '#381b17', accent: '#ab552e' },
-    page: { title: 'A slower morning.', subtitle: 'Small batches of single-origin coffee, roasted in Cairo.', collection: 'The morning ritual', ideas: ['Yirgacheffe beans', 'Stoneware dripper', 'House espresso'] }
-};
+    brand: { name: 'Ember', color: '#381b17', accent: '#ab552e', direction: 'artisan', artwork: 'coffee', flow: 'story-first' },
+    page: { title: 'A slower morning.', subtitle: 'Small batches of single-origin coffee, roasted in Cairo.', story: 'From our roastery to your kitchen, one bag at a time.', collection: 'The morning ritual', ideas: ['Yirgacheffe beans', 'Stoneware dripper', 'House espresso'] }
+}, {
+    prompt: examples.Perfume,
+    brand: { name: 'Maison Noir', color: '#241b1a', accent: '#d5ae69', direction: 'editorial', artwork: 'fragrance', flow: 'shop-first' },
+    page: { title: 'Paris, after dark.', subtitle: 'Amber, iris and the last light of the evening.', story: 'A collection of scents drawn from the streets of Paris.', collection: 'Eau de parfum', ideas: ['Minuit', 'Iris brut', 'Ambre'] }
+}, {
+    prompt: examples.Toys,
+    brand: { name: 'Happy Planet', color: '#232275', accent: '#ffbf18', direction: 'playful', artwork: 'blocks', flow: 'catalog' },
+    page: { title: 'Little builders, big ideas.', subtitle: 'Colorful wooden shapes for open-ended play.', collection: 'Ready to play', ideas: ['Stacking arches', 'Puzzle town', 'Shape sorter'] }
+}, {
+    prompt: examples.Audio,
+    brand: { name: 'Pulse', color: '#161c28', accent: '#438afa', direction: 'precision', artwork: 'audio', flow: 'catalog' },
+    page: { title: 'Hear every layer.', subtitle: 'Studio headphones for tracking, mixing and mastering.', collection: 'Headphones', ideas: ['Monitor 01', 'Reference 02', 'Studio 03'] }
+}];
 
 function makeSlug(name) {
     const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'store';
@@ -34,6 +51,7 @@ export default function StoreBuilder() {
     const [error, setError] = useState('');
     const [mobile, setMobile] = useState(false);
     const { brand, page } = draft;
+    const design = brand && designFor(brand);
 
     async function generate(event) {
         event.preventDefault();
@@ -109,15 +127,25 @@ export default function StoreBuilder() {
                     return <li key={label}><Icon size={17} className={Icon === LoaderCircle ? 'build-spin' : ''}/>{label} {done && '· Ready'}</li>;
                 })}</ol>}
                 {error && <p role="alert">{error}</p>}
-                {!page && !busy && <button className="build-link" onClick={() => {
+                {!busy && <div className="build-samples">Explore samples
+                    {samples.map(sample => <button key={sample.brand.name} onClick={() => {
                     setDraft({ ...sample, slug: makeSlug(sample.brand.name) });
                     setPrompt(sample.prompt);
                     setError('');
-                }}>Explore a sample coffee store</button>}
+                }}>{sample.brand.name}</button>)}</div>}
                 {page && <>
                     <label>Store name<input value={brand.name} maxLength={80} disabled={!!busy}
                         onChange={e => setDraft({ ...draft, brand: { ...brand, name: e.target.value } })}/></label>
-                    <p>Save the name, palette and homepage copy. Product ideas are examples only.</p>
+                    <label>Design direction<select value={design.direction} disabled={!!busy}
+                        onChange={e => setDraft({ ...draft, brand: { ...brand, direction: e.target.value } })}>
+                        {Object.entries(directions).map(([key, profile]) => <option key={key} value={key}>{profile.label}</option>)}
+                    </select></label>
+                    {page.story && <label>Homepage order<select value={brand.flow || 'shop-first'}
+                        onChange={e => setDraft({ ...draft, brand: { ...brand, flow: e.target.value } })}>
+                        <option value="story-first">Story before products</option><option value="shop-first">Products before story</option>
+                        <option value="catalog">Products only</option>
+                    </select></label>}
+                    <p>Save the design and homepage copy. Product ideas are examples only.</p>
                     <button className="build-save" disabled={!!busy || brand.name.trim().length < 2 || prompt.trim() !== draft.prompt}
                         onClick={save}>{busy || (isAuthenticated ? 'Create & customize' : 'Sign up to save')} <ArrowRight size={17}/></button>
                     {prompt.trim() !== draft.prompt && <p>Regenerate to apply your edited prompt.</p>}
@@ -129,13 +157,19 @@ export default function StoreBuilder() {
                     <button aria-label="Desktop preview" aria-pressed={!mobile} onClick={() => setMobile(false)}><Monitor size={18}/></button>
                     <button aria-label="Mobile preview" aria-pressed={mobile} onClick={() => setMobile(true)}><Smartphone size={18}/></button>
                 </div>
-                <article className={mobile ? 'build-phone' : ''} style={{ '--ink': brand?.color, '--accent': brand?.accent }}>
+                <article className={mobile ? 'build-phone' : ''} data-direction={design?.direction}
+                    style={{ ...designStyle(design, brand?.color), '--ink': brand?.color, '--accent': brand?.accent }}>
                     {brand ? <div className="build-nav"><strong>{brand.name}</strong><i/><i/><ShoppingBag size={19}/></div> : <div className="build-placeholder"/>}
                     {page ? <>
-                        <div className="build-hero"><h2>{page.title}</h2><p>{page.subtitle}</p></div>
-                        <div className="build-grid"><h3>{page.collection}</h3>
+                        <DesignHero design={design} title={<h2 className="ds-title">{page.title}</h2>}
+                            subtitle={<p className="ds-subtitle">{page.subtitle}</p>}
+                            action={<a className="ds-action" href="#draft-products">Shop collection</a>}/>
+                        {middleSections(brand, page).map(type => type === 'highlight'
+                            ? <p key={type} className="ds-story">{page.story}</p>
+                            : <div key={type} className="build-grid" id="draft-products"><h3>{page.collection}</h3>
                             {page.ideas.map((item, i) => <div key={i}><small>Idea 0{i+1}</small>{item}</div>)}
-                        </div>
+                        </div>)}
+                        <div className="ds-footer">© {brand.name}</div>
                     </> : <div className="build-placeholder build-banner"/>}
                 </article>
             </section>}

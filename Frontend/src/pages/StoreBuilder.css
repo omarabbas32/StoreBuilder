@@ -17,9 +17,15 @@
 .build-controls p { color: #625e69; line-height: 1.55; margin: 14px 0; }
 .build-controls form { padding: 16px; margin: 28px 0 16px; border: 1px solid #d7d4db; background: white; border-radius: 20px; box-shadow: 0 12px 35px #3023490c; }
 .build-controls form:focus-within { border-color: #6942de; }
-.build-controls textarea { resize: vertical; border: none; outline: none; background: white; width: 100%; min-height: 104px; color: inherit; font: 17px/1.5 inherit; font-family: inherit; font-size: 17px; line-height: 1.5; padding: 6px; }
+.build-controls textarea { resize: vertical; border: none; outline: none; background: white; width: 100%; min-height: 104px; color: inherit; font-family: inherit; font-size: 17px; line-height: 1.5; padding: 6px; }
 .build-controls form button, .builder .build-save { background: #613ad7; color: white; padding: 14px 20px; border-radius: 12px; margin-left: auto; }
 .build-examples { justify-content: center; flex-wrap: wrap; }
+.build-samples { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 22px 0; font-size: 14px; color: #625e69; }
+.build-intro .build-samples { justify-content: center; }
+.build-samples button { padding: 0; color: #5128bc; text-underline-offset: 4px; }
+.build-samples button:hover { text-decoration: underline; }
+.build-workspace .build-samples { padding-bottom: 14px; border-bottom: 1px solid #dedce1; }
+.build-controls select { background: white; color: inherit; }
 .build-examples button, .build-tools button { border: 1px solid #dedce1; padding: 9px 15px; border-radius: 30px; font-size: 14px; }
 .build-examples button:hover, .build-tools [aria-pressed=true] { background: #201e27; color: white; }
 .builder .build-link { margin: 20px auto; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
@@ -29,7 +35,8 @@
 .build-workspace textarea { font-size: 15px; }
 .build-controls ol { display: grid; gap: 10px; padding: 0; margin: 24px 0; font-size: 14px; }
 .build-controls li svg { color: #613ad7; }
-.build-controls input { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #cdc9d2; border-radius: 10px; font: inherit; }
+.build-controls label { display:block; margin-top:14px; }
+.build-controls select, .build-controls input { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #cdc9d2; border-radius: 10px; font: inherit; }
 .build-controls [role=alert] { color: #a02b16; }
 .build-save { width: 100%; }
 .build-stage { background: #eae8e4; border-radius: 20px; padding: 0 2vw 30px; }
@@ -40,9 +47,6 @@
 .build-nav { padding: 20px 5%; font-size: 21px; }
 .build-nav i { height: 18px; width: 18px; flex-shrink: 0; border-radius: 50%; background: var(--ink); }
 .build-nav i + i { background: var(--accent); }
-.build-hero { background: linear-gradient(125deg,var(--ink),var(--accent)); padding: 10% 7%; color: white; text-shadow: 0 1px 6px #0004; box-shadow: inset 0 0 0 1000px #0003; }
-.build-hero h2 { font: 500 clamp(36px, 8cqw, 86px)/1 Georgia, serif; letter-spacing: -.05em; color: inherit; max-width: 16ch; margin: 0; }
-.build-hero p { margin: 20px 0 0; max-width: 40ch; color: inherit; }
 .build-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 5%; gap: 12px; }
 .build-grid h3 { grid-column: 1/-1; margin: 0 0 10px; font: 26px Georgia,serif; }
 .build-grid div { padding: 16px; background: color-mix(in srgb, var(--accent) 12%, white); font-weight: 600; }
@@ -57,7 +61,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
     .build-spin { animation: build-spin 1s linear infinite; }
-    .build-hero, .build-grid, .build-nav { animation: build-in .45s ease-out; }
+    .ds-frame, .build-grid, .build-nav { animation: build-in .45s ease-out; }
     @keyframes build-spin { to { transform: rotate(360deg); } }
     @keyframes build-in { from { opacity: 0; transform: translateY(8px); } }
 }
