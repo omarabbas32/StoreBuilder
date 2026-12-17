@@ -1,3 +1,4 @@
+import { afterLogin } from "../utils/storeDraft";
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
@@ -38,7 +39,7 @@ const GoogleOAuthCallback = () => {
                 // Redirect to appropriate dashboard
                 setTimeout(() => {
                     if (role === 'owner') {
-                        navigate('/dashboard', { replace: true });
+                        navigate(afterLogin(), { replace: true });
                     } else {
                         navigate('/dashboard', { replace: true });
                     }

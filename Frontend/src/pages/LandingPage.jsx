@@ -68,7 +68,7 @@ export default function LandingPage() {
                         <span className="lp-eyebrow"><span className="lp-live-dot" /> YOUR AI-ASSISTED STORE BUILDER</span>
                         <h1 id="hero-title">Your store.<br /><span>Built with AI.</span><br />Made yours.</h1>
                         <p>Tell Storely what you want to sell. Your AI assistant helps you create your store, write product descriptions, and shape your design. You make it your own.</p>
-                        <div className="lp-hero-actions"><Link to="/register" className="lp-button lp-button-violet">Build with AI <ArrowUpRight size={20} /></Link><Link to="/demo" className="lp-text-link">Take a look around <ArrowRight size={18} /></Link></div>
+                        <div className="lp-hero-actions"><Link to="/create-store" className="lp-button lp-button-violet">Build with AI <ArrowUpRight size={20} /></Link><Link to="/demo" className="lp-text-link">Take a look around <ArrowRight size={18} /></Link></div>
                         <div className="lp-hero-notes"><span><Check size={15} /> No coding needed</span><span><Check size={15} /> Your brand, your rules</span></div>
                     </div>
                     <div className="lp-hero-art">

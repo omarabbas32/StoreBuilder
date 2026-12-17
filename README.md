@@ -22,7 +22,11 @@ Merchants can manage several stores from one account, draft products in conversa
 
 ### Try a merchant workflow
 
-1. Register an owner account and create a store. Select it in the dashboard.
+Choose **Build with AI** on the landing page or open [the local builder](http://localhost:5173/create-store). Enter a brief or try the built-in coffee store sample without an API key. With Groq configured, the builder first generates a name and palette, then a headline, collection heading, and three product ideas. Switch between desktop and mobile before signing in to save.
+
+The saved store contains the branding and homepage copy. Product ideas stay in the preview so merchants can review their actual inventory separately. The original [manual setup](http://localhost:5173/create-store/manual) is available after sign-in.
+
+1. Create a store and select it in the dashboard.
 2. With Groq configured, ask the assistant to *create a product called Linen Overshirt, priced at 1250, with a short description for summer evenings.*
 3. Review the proposed product and confirm it. Open the catalog to check the saved details.
 4. Open the customizer, move a product section above another section, and save. Visit the public store in a separate tab to see the result.
