@@ -17,11 +17,13 @@ class CreateStoreRequestDTO {
         this.linkedin_url = data.linkedin_url;
         this.tiktok_url = data.tiktok_url;
         this.settings = data.settings || {};
+        this.catalog = data.catalog;
     }
 
     static fromRequest(body) {
         return new CreateStoreRequestDTO({
             name: body.name,
+            catalog: body.catalog,
             slug: body.slug,
             description: body.description,
             tagline: body.tagline,

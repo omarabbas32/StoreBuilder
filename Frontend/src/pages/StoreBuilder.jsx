@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Circle, LoaderCircle, Monitor, Smartphone, ShoppingBag } from 'lucide-react';
 import StorelyBrand from '../components/common/StorelyBrand';
 import DesignHero from '../components/storefront/DesignHero';
+import CatalogReview, { CatalogCards } from '../components/CatalogReview';
+import { preparePage } from '../utils/catalog';
 import { designFor, designStyle, directions, middleSections } from '../utils/design';
 import api from '../services/api';
 import storeService from '../services/storeService';
@@ -65,7 +67,7 @@ export default function StoreBuilder() {
                 if (next[stage]) continue;
                 const result = await api.post('/onboarding/preview', next, { timeout: 30000 });
                 if (!result.success) throw new Error(result.error);
-                next = { ...next, [stage]: result.data };
+                next = { ...next, [stage]: stage === 'page' ? preparePage(result.data) : result.data };
                 setDraft(next);
             }
             setDraft({ ...next, slug: makeSlug(next.brand.name) });
@@ -121,7 +123,7 @@ export default function StoreBuilder() {
                 </form>
                 {!preview && <div className="build-examples">{Object.entries(examples).map(([label, text]) =>
                     <button key={label} onClick={() => setPrompt(text)}>{label}</button>)}</div>}
-                {preview && <ol aria-live="polite">{['Brand & colors', 'Homepage & product ideas'].map((label, i) => {
+                {preview && <ol aria-live="polite">{['Brand & colors', 'Homepage & catalog'].map((label, i) => {
                     const done = i ? page : brand;
                     const Icon = done ? Check : busy && (!i || brand) ? LoaderCircle : Circle;
                     return <li key={label}><Icon size={17} className={Icon === LoaderCircle ? 'build-spin' : ''}/>{label} {done && '· Ready'}</li>;
@@ -129,7 +131,7 @@ export default function StoreBuilder() {
                 {error && <p role="alert">{error}</p>}
                 {!busy && <div className="build-samples">Explore samples
                     {samples.map(sample => <button key={sample.brand.name} onClick={() => {
-                    setDraft({ ...sample, slug: makeSlug(sample.brand.name) });
+                    setDraft({ ...sample, page: preparePage(sample.page, sample.brand.artwork), slug: makeSlug(sample.brand.name) });
                     setPrompt(sample.prompt);
                     setError('');
                 }}>{sample.brand.name}</button>)}</div>}
@@ -145,7 +147,9 @@ export default function StoreBuilder() {
                         <option value="story-first">Story before products</option><option value="shop-first">Products before story</option>
                         <option value="catalog">Products only</option>
                     </select></label>}
-                    <p>Save the design and homepage copy. Product ideas are examples only.</p>
+                    {page.products ? <CatalogReview key={draft.slug} page={page}
+                        onChange={updated => setDraft({ ...draft, page: updated })}/>
+                        : <p>Regenerate this draft to add a catalog.</p>}
                     <button className="build-save" disabled={!!busy || brand.name.trim().length < 2 || prompt.trim() !== draft.prompt}
                         onClick={save}>{busy || (isAuthenticated ? 'Create & customize' : 'Sign up to save')} <ArrowRight size={17}/></button>
                     {prompt.trim() !== draft.prompt && <p>Regenerate to apply your edited prompt.</p>}
@@ -161,13 +165,13 @@ export default function StoreBuilder() {
                     style={{ ...designStyle(design, brand?.color), '--ink': brand?.color, '--accent': brand?.accent }}>
                     {brand ? <div className="build-nav"><strong>{brand.name}</strong><i/><i/><ShoppingBag size={19}/></div> : <div className="build-placeholder"/>}
                     {page ? <>
-                        <DesignHero design={design} title={<h2 className="ds-title">{page.title}</h2>}
+                        <DesignHero design={design} image={page.image} title={<h2 className="ds-title">{page.title}</h2>}
                             subtitle={<p className="ds-subtitle">{page.subtitle}</p>}
                             action={<a className="ds-action" href="#draft-products">Shop collection</a>}/>
                         {middleSections(brand, page).map(type => type === 'highlight'
                             ? <p key={type} className="ds-story">{page.story}</p>
                             : <div key={type} className="build-grid" id="draft-products"><h3>{page.collection}</h3>
-                            {page.ideas.map((item, i) => <div key={i}><small>Idea 0{i+1}</small>{item}</div>)}
+                            {page.products ? <CatalogCards page={page}/> : page.ideas.map((item, i) => <div key={i}>{item}</div>)}
                         </div>)}
                         <div className="ds-footer">© {brand.name}</div>
                     </> : <div className="build-placeholder build-banner"/>}
