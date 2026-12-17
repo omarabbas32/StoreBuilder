@@ -61,7 +61,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
     .build-spin { animation: build-spin 1s linear infinite; }
-    .ds-frame, .build-grid, .build-nav { animation: build-in .45s ease-out; }
+    .build-stage .ds-frame { animation: build-in .45s ease-out; }
     @keyframes build-spin { to { transform: rotate(360deg); } }
     @keyframes build-in { from { opacity: 0; transform: translateY(8px); } }
 }

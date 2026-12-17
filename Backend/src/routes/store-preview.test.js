@@ -2,6 +2,36 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const handler = require('./store-preview');
 
+test('stream independently validated sections and count both calls against the limit', async () => {
+    let finishHero;
+    const pending = new Promise(resolve => { finishHero = resolve; });
+    const create = async ({ messages }) => {
+        if (messages[0].content.includes('heroPhoto')) await pending;
+        return { choices: [{ message: { content: JSON.stringify(page) } }] };
+    };
+    const send = handler({ groq: { chat: { completions: { create } } } });
+    const events = [];
+    const req = { ip: 'test', headers: { accept: 'text/event-stream' }, body: { prompt, brand } };
+    const res = {
+        set(headers) { assert.equal(headers['X-Accel-Buffering'], 'no'); },
+        flushHeaders() {},
+        write(line) { events.push(JSON.parse(line.slice(6))); },
+        end() {},
+        status(code) { this.code = code; return this; },
+        json() {}
+    };
+    const building = send(req, res);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(events[0].stage, 'catalog');
+    assert.equal(events[0].data.title, undefined);
+    finishHero();
+    await building;
+    assert.equal(events[1].stage, 'hero');
+    assert.equal(events[1].data.products, undefined);
+    for (let i = 0; i < 5; i++) await send(req, res);
+    assert.equal(res.code, 429);
+});
+
 const prompt = 'A new coffee roaster';
 const brand = { name: 'Ember', color: '#902233', accent: '#112233' };
 const page = { title: 'Wake up', subtitle: 'Fresh every day', collection: 'Shop beans', ideas: ['Light', 'Dark', 'Decaf'] };

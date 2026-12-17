@@ -1,0 +1,64 @@
+.builder .build-workspace[data-focus=yes] { grid-template-columns:minmax(0,1fr); margin-top:14px; }
+.build-finish { display:flex; gap:18px; align-items:center; max-width:1580px; margin:auto; }
+.build-finish > svg { color:#6234d8; flex:none; }
+.builder .build-finish h1 { font-size:clamp(24px,3vw,42px); margin:0 0 6px; overflow-wrap:anywhere; }
+.build-finish span { font-size:14px; color:#645e70; }
+.builder .build-finish button { margin-left:auto; padding:13px 20px; background:#582dcb; color:white; border-radius:12px; flex:none; }
+.build-workspace .build-stage { min-width:0; align-self:start; width:100%; }
+.reveal-viewport { max-height:clamp(360px,66dvh,950px); overflow:auto; border-radius:10px; scrollbar-width:thin; overflow-anchor:none; }
+.reveal-viewport:focus-visible { outline:2px solid #613ad7; }
+.build-tools { flex-wrap:wrap; gap:6px; }
+.build-tools button { padding:8px 12px; }
+.build-tools .skip-motion { border-color:transparent; font-size:13px; }
+.build-progress li { overflow-wrap:anywhere; }
+.build-progress li svg { flex:none; }
+.build-specimen { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0; padding-bottom:18px; border-bottom:1px solid #ddd9e1; }
+.build-specimen strong { font-size:30px; width:100%; overflow-wrap:anywhere; }
+.build-specimen span { display:flex; align-items:center; gap:6px; font:12px monospace; color:#45404b; }
+.build-specimen i { width:24px; height:24px; border-radius:50%; box-shadow:inset 0 0 0 1px #0002; }
+.build-placeholder,.reveal-skeleton i { background:linear-gradient(105deg,#eae8e5 25%,#f9f8f6 50%,#eae8e5 75%); background-size:220% 100%; border-radius:8px; }
+.build-banner { display:grid; align-content:center; gap:18px; padding:6%; background:linear-gradient(120deg,var(--ink,#edeaf3),var(--accent,#e2dfe6)); }
+.build-banner i { height:16px; background:#ffffff80; width:55%; border-radius:4px; }
+.build-banner i:first-child { width:74%; height:38px; }
+.build-banner i:last-child { width:26%; height:34px; }
+.reveal-skeleton { display:grid; grid-template-columns:repeat(3,1fr); gap:4%; padding:5%; }
+.reveal-skeleton i { aspect-ratio:1; }
+.build-stage .ds-hero { overflow:hidden; }
+.build-stage .ds-copy { position:relative; z-index:1; }
+.build-stage .ds-title span,.build-nav strong span { display:inline-block; max-width:100%; }
+.build-stage .catalog-card span { font-variant-numeric:tabular-nums; }
+.build-stage .catalog-card img { transition:filter .45s, opacity .45s; }
+.build-stage .catalog-card img[hidden] { display:none; }
+.build-stage .catalog-card img:not(.decoded) { filter:blur(8px); opacity:.15; }
+.builder[data-motion=off] *, .builder[data-motion=off] *::before { transition:none!important; animation:none!important; }
+@media (max-width:800px) {
+    .build-finish { flex-wrap:wrap; gap:10px; }
+    .build-finish > svg { display:none; }
+    .builder .build-finish button { margin:0; }
+    .build-stage .build-tools { height:auto; padding:12px 0; }
+    .build-tools span { display:none; }
+    .build-tools button { padding:8px 9px; }
+    .build-tools .skip-motion { margin-right:auto; padding-inline:0; }
+    .build-workspace .build-controls { width:100%; }
+    .reveal-viewport { max-height:56dvh; }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .builder .build-placeholder,.reveal-skeleton i { animation:reveal-shine 2.1s linear infinite; }
+    .builder .build-nav { animation:reveal-down .5s ease-out both; }
+    .build-nav strong span,.build-stage .ds-title span { animation:reveal-type .54s cubic-bezier(.15,.8,.3,1) var(--delay) both; }
+    .build-specimen,.build-specimen i,.build-finish { animation:reveal-up .55s ease-out both; }
+    .build-stage img.ds-art { animation:reveal-cover 1.15s cubic-bezier(.23,.75,.32,1) both; }
+    .build-stage .ds-action { animation:reveal-button .6s .34s cubic-bezier(.25,1.52,.5,1) both; }
+    .build-stage .build-grid { animation:reveal-up .65s .25s both; }
+    .build-stage .catalog-card { animation:reveal-up .6s ease-out calc(.32s + var(--card) * .12s) both; }
+    .build-stage .catalog-card span { animation:reveal-type .45s ease-out calc(.5s + var(--card) * .12s) both; }
+    .build-stage .ds-footer { animation:reveal-up .65s .65s both; }
+    .build-finish > svg { animation:reveal-star .85s ease-out; }
+    @keyframes reveal-shine { to { background-position:-220% 0; } }
+    @keyframes reveal-star { from { transform:rotate(-110deg) scale(.45); } }
+    @keyframes reveal-type { from { opacity:0; transform:translateY(.45em); } }
+    @keyframes reveal-up { from { opacity:0; transform:translateY(20px); } }
+    @keyframes reveal-down { from { opacity:0; transform:translateY(-14px); } }
+    @keyframes reveal-cover { from { opacity:.3; transform:scale(1.1); filter:blur(5px); } }
+    @keyframes reveal-button { from { opacity:0; transform:scale(.92) translateY(8px); } }
+}

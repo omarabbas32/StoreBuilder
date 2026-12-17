@@ -1,16 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, Circle, LoaderCircle, Monitor, Smartphone, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Monitor, Smartphone, Sparkles, RotateCcw } from 'lucide-react';
 import StorelyBrand from '../components/common/StorelyBrand';
-import DesignHero from '../components/storefront/DesignHero';
-import CatalogReview, { CatalogCards } from '../components/CatalogReview';
-import { preparePage } from '../utils/catalog';
-import { designFor, designStyle, directions, middleSections } from '../utils/design';
-import api from '../services/api';
+import { motion, MotionConfig } from 'motion/react';
+import BuildProgress from '../components/BuildProgress';
+import RevealPreview from '../components/RevealPreview';
+import CatalogReview from '../components/CatalogReview';
+import { photoUrl, preparePage } from '../utils/catalog';
+import { designFor, directions } from '../utils/design';
+import { readSections, catalogSummary } from '../utils/buildStream';
+import api, { API_BASE_URL } from '../services/api';
 import storeService from '../services/storeService';
 import useAuthStore from '../store/authStore';
 import { draftKey, readDraft, storePayload } from '../utils/storeDraft';
 import './StoreBuilder.css';
+import './StoreReveal.css';
+
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+function subscribeMotion(listener) {
+    motionPreference.addEventListener('change', listener);
+    return () => motionPreference.removeEventListener('change', listener);
+}
 
 const examples = {
     Perfume: 'Design Maison Noir, a luxury Parisian perfume house with an editorial ink and gold palette.',
@@ -52,7 +62,22 @@ export default function StoreBuilder() {
     const [busy, setBusy] = useState('');
     const [error, setError] = useState('');
     const [mobile, setMobile] = useState(false);
+    const [partial, setPartial] = useState({});
+    const [expanded, setExpanded] = useState(true);
+    const [skip, setSkip] = useState(false);
+    const [take, setTake] = useState(0);
+    const reduced = useSyncExternalStore(subscribeMotion, () => motionPreference.matches);
+    const animate = !skip && !reduced;
+    const request = useRef(null);
+    useEffect(() => () => request.current?.abort(), []);
     const { brand, page } = draft;
+    const hero = page || partial.hero;
+    const catalog = page || partial.catalog;
+
+    function reveal() {
+        setExpanded(false);
+        setError('');
+    }
     const design = brand && designFor(brand);
 
     async function generate(event) {
@@ -60,20 +85,34 @@ export default function StoreBuilder() {
         setError('');
         let next = { prompt: prompt.trim() };
         if (brand && !page && draft.prompt === next.prompt) next = draft;
+        const controller = new AbortController();
+        request.current = controller;
         setDraft(next);
+        setPartial({});
+        setTake(n => n + 1);
         setBusy('Building');
+        const timeout = setTimeout(() => controller.abort(), 62000);
         try {
-            for (const stage of ['brand', 'page']) {
-                if (next[stage]) continue;
-                const result = await api.post('/onboarding/preview', next, { timeout: 30000 });
+            if (!next.brand) {
+                const result = await api.post('/onboarding/preview', next, { timeout: 30000, signal: controller.signal });
                 if (!result.success) throw new Error(result.error);
-                next = { ...next, [stage]: stage === 'page' ? preparePage(result.data) : result.data };
+                next = { ...next, brand: result.data };
                 setDraft(next);
             }
-            setDraft({ ...next, slug: makeSlug(next.brand.name) });
+            const response = await fetch(API_BASE_URL + '/onboarding/preview', {
+                method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+                body: JSON.stringify(next), signal: controller.signal
+            });
+            const result = await readSections(response, sections => setPartial({
+                hero: sections.hero && { ...sections.hero, image: photoUrl(sections.hero.heroPhoto, 1400) },
+                catalog: sections.catalog && preparePage(sections.catalog)
+            }));
+            setDraft({ ...next, page: preparePage(result), slug: makeSlug(next.brand.name) });
+            reveal();
         } catch (err) {
-            setError(err.message || 'Preview unavailable. Try again.');
+            setError(controller.signal.aborted ? 'Preview timed out. Please retry.' : err.message || 'Preview unavailable. Try again.');
         } finally {
+            clearTimeout(timeout);
             setBusy('');
         }
     }
@@ -106,31 +145,39 @@ export default function StoreBuilder() {
     }
 
     const preview = !!(brand || busy);
-    return <main className="builder">
+    const focus = page && !expanded;
+    const layout = animate ? 'position' : false;
+    return <MotionConfig reducedMotion={animate ? 'never' : 'always'} transition={{ type: 'spring', stiffness: 245, damping: 30 }}>
+        <main className="builder" data-motion={animate ? 'on' : 'off'}>
         <header><Link to={isAuthenticated ? '/dashboard' : '/'}><StorelyBrand /></Link>
             {page && !isAuthenticated ? <button onClick={() => resume('/login')}>Sign in</button> :
                 <Link to={isAuthenticated ? '/create-store/manual' : '/login'}>{isAuthenticated ? 'Set up manually' : 'Sign in'}</Link>}
         </header>
-        <div className={preview ? 'build-workspace' : 'build-intro'}>
-            <section className="build-controls">
+        {focus && <section className="build-finish" aria-live="polite">
+            <Sparkles size={24}/><div><h1>{brand.name} is ready to review</h1>
+            <span>{catalogSummary(page)}</span></div>
+            <button onClick={() => setExpanded(true)}>Customize & save <ArrowRight size={16}/></button>
+        </section>}
+        <div data-focus={focus ? "yes" : "no"} className={preview ? 'build-workspace' : 'build-intro'}>
+            <motion.section layout={layout} hidden={!!focus} className="build-controls">
                 <h1>{page ? 'Your first draft' : preview ? 'Building your store' : 'What do you want to sell?'}</h1>
                 {!preview && <p>Describe your brand, products and style. Preview your store before signing up.</p>}
-                <form onSubmit={generate}>
+                <motion.form layout={animate} onSubmit={generate}>
                     <textarea aria-label="Describe your store" required minLength={8} maxLength={800}
                         placeholder="A ceramics studio called Forma, with earthy colors and handmade tableware…"
                         value={prompt} disabled={!!busy} onChange={e => setPrompt(e.target.value)} />
                     <button disabled={!!busy || prompt.trim().length < 8}>{busy === 'Building' ? 'Generating…' : page ? 'Regenerate' : brand ? 'Retry preview' : 'Build my store'} <ArrowRight size={17}/></button>
-                </form>
+                </motion.form>
                 {!preview && <div className="build-examples">{Object.entries(examples).map(([label, text]) =>
                     <button key={label} onClick={() => setPrompt(text)}>{label}</button>)}</div>}
-                {preview && <ol aria-live="polite">{['Brand & colors', 'Homepage & catalog'].map((label, i) => {
-                    const done = i ? page : brand;
-                    const Icon = done ? Check : busy && (!i || brand) ? LoaderCircle : Circle;
-                    return <li key={label}><Icon size={17} className={Icon === LoaderCircle ? 'build-spin' : ''}/>{label} {done && '· Ready'}</li>;
-                })}</ol>}
+                {preview && !page && <BuildProgress {...{ brand, design, hero, catalog, error }}/>}
+                {page && <button className="build-link" onClick={reveal}>Expand preview</button>}
                 {error && <p role="alert">{error}</p>}
                 {!busy && <div className="build-samples">Explore samples
                     {samples.map(sample => <button key={sample.brand.name} onClick={() => {
+                    setTake(n => n + 1);
+                    setPartial({});
+                    reveal();
                     setDraft({ ...sample, page: preparePage(sample.page, sample.brand.artwork), slug: makeSlug(sample.brand.name) });
                     setPrompt(sample.prompt);
                     setError('');
@@ -155,28 +202,16 @@ export default function StoreBuilder() {
                     {prompt.trim() !== draft.prompt && <p>Regenerate to apply your edited prompt.</p>}
                     {!isAuthenticated && <button className="build-link" onClick={() => resume('/login')}>Already registered? Sign in to save</button>}
                 </>}
-            </section>
-            {preview && <section className="build-stage" aria-label="Store preview">
-                <div className="build-tools"><span>Live preview</span>
+            </motion.section>
+            {preview && <motion.section layout={animate} initial={animate ? { opacity: 0, y: 16 } : false} animate={{ opacity: 1, y: 0 }} className="build-stage" aria-label="Store preview">
+                <div className="build-tools"><span>{error && !page ? 'Partial preview' : 'Live preview'}</span>
+                    {!reduced && animate && <button className="skip-motion" onClick={() => setSkip(true)}>Skip animations</button>}
+                    {page && !reduced && <button title="Replay reveal" aria-label="Replay reveal" onClick={() => { setSkip(false); setTake(n => n + 1); }}><RotateCcw size={16}/></button>}
                     <button aria-label="Desktop preview" aria-pressed={!mobile} onClick={() => setMobile(false)}><Monitor size={18}/></button>
                     <button aria-label="Mobile preview" aria-pressed={mobile} onClick={() => setMobile(true)}><Smartphone size={18}/></button>
                 </div>
-                <article className={mobile ? 'build-phone' : ''} data-direction={design?.direction}
-                    style={{ ...designStyle(design, brand?.color), '--ink': brand?.color, '--accent': brand?.accent }}>
-                    {brand ? <div className="build-nav"><strong>{brand.name}</strong><i/><i/><ShoppingBag size={19}/></div> : <div className="build-placeholder"/>}
-                    {page ? <>
-                        <DesignHero design={design} image={page.image} title={<h2 className="ds-title">{page.title}</h2>}
-                            subtitle={<p className="ds-subtitle">{page.subtitle}</p>}
-                            action={<a className="ds-action" href="#draft-products">Shop collection</a>}/>
-                        {middleSections(brand, page).map(type => type === 'highlight'
-                            ? <p key={type} className="ds-story">{page.story}</p>
-                            : <div key={type} className="build-grid" id="draft-products"><h3>{page.collection}</h3>
-                            {page.products ? <CatalogCards page={page}/> : page.ideas.map((item, i) => <div key={i}>{item}</div>)}
-                        </div>)}
-                        <div className="ds-footer">© {brand.name}</div>
-                    </> : <div className="build-placeholder build-banner"/>}
-                </article>
-            </section>}
+                <RevealPreview key={take} {...{ brand, design, hero, catalog, mobile }} motion={animate} ready={!!page}/>
+            </motion.section>}
         </div>
-    </main>;
+    </main></MotionConfig>;
 }

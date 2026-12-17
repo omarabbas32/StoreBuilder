@@ -26,7 +26,9 @@ Choose **Build with AI** on the landing page or open [the local builder](http://
 
 With Groq configured, the builder first generates a name, palette, design direction, artwork choice and section order. The second response supplies the homepage copy and proposed catalog. Change the direction or move the brand story before saving. The [design settings](Frontend/src/utils/design.js) and [hero component](Frontend/src/components/storefront/DesignHero.jsx) are shared by the preview and the saved homepage.
 
-Choose **Review products** to edit names, descriptions, categories, prices, quantities and photos. The sample quantity of 10 is for demonstration. Confirm actual stock and replace illustrative Unsplash photos with accurate product images before selling. Changing the currency code does not convert prices.
+The builder requests the cover and catalog in parallel after the brand is ready. Each validated section appears as it arrives over a server-sent event stream. A complete generation uses three provider calls. **Skip animations** keeps generation running. **Replay reveal** reuses the draft without calling the AI again. The preview respects reduced motion and stops following sections when you scroll manually.
+
+Choose **Customize & save**, then **Review products** to edit names, descriptions, categories, prices, quantities and photos. The sample quantity of 10 is for demonstration. Confirm actual stock and replace illustrative Unsplash photos with accurate product images before selling. Changing the currency code does not convert prices.
 
 Only approved items enter the catalog when the signed-in owner creates the store. The [store service](Backend/src/services/store.service.js) writes the store, categories and approved products in one PostgreSQL transaction. Skip approval to save the design alone. The original [manual setup](http://localhost:5173/create-store/manual) is available after sign-in.
 
